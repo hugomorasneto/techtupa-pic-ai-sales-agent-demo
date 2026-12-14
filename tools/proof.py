@@ -18,7 +18,7 @@ for name,weight in [('Book',450),('Bold',730)]:
     dest='work/'+name+'.ttf'
     font.save(dest)
     pdfmetrics.registerFont(TTFont(name,dest))
-file=out/'Tech-Tupa-PIC-AI-Sales-Agent-Technical-Proof-EN.pdf'
+file=out/'Tech-Tupa-PIC-Astrid-Technical-Proof-EN-V2.pdf'
 W,H=612,828
 c=Canvas(str(file),pagesize=(W,H))
 c.setTitle('Tech Tupã PIC | AI Sales Agent')
@@ -44,13 +44,13 @@ def para(x,y,s,w=518,sz=11,col=muted,step=16):
 def cap(x,y,s,col=purple):
     text(x,y,s.upper(),9,col,'Bold')
 def image(n,y,w=520,x=46):
-    c.drawImage('docs/screenshots/'+n+'.png',x,H-y-w*.625,width=w,height=w*.625)
+    c.drawImage('docs/screenshots/'+n+'.png',x,H-y-w*.6057,width=w,height=w*.6057)
 def page(i,tag,title,desc):
     box(0,0,W,H,white)
     box(0,0,W,51,ink)
     c.drawImage('work/mark.png',37,H-45,39,39)
     text(82,32,'Tech Tupã  /  PIC',13,white,'Bold')
-    cap(398,31,'Technical proof    /    0'+str(i)+' — 06',gold)
+    cap(398,31,'Technical proof    /    0'+str(i)+' — 08',gold)
     cap(46,94,tag)
     text(45,133,title,27,ink,'Bold')
     assert para(46,162,desc,518,12,muted,17)<228
@@ -84,36 +84,50 @@ box(46,701,520,55,'#f0ecfa',7)
 text(61,724,'Hugo Moraes Neto',13,purple,'Bold')
 text(61,742,'Product leadership and workflow design  /  Tech Tupã',10,ink)
 finish()
-page(2,'02    /    Agent workflow','What Astrid remembers','The operator asks for three meal delivery businesses. A local adapter simulates the AI provider. It returns structured fields for validation before any business action.')
-row(211,['01   Request|Type and quantity','02   Clarification|Two cities in RS','03   Human choice|Use the saved sample'])
+page(2,'02    /    Live AI agent','A question before a search','The request specifies three meal delivery businesses. A live GPT-5.4 mini model calls a search tool. The server requires a location before returning any listings.')
+row(211,['01   Request|Type and quantity','02   Clarification|Two cities in RS','03   Tool result|Two qualify, one waits'])
 image('scope',290)
-entry(650,'01','A city change keeps the original request','Try “Only Canoas” before qualification. The limit stays at three. Two sample companies are in Canoas, so the result contains only those two.')
-entry(720,'02','Rules decide eligibility','A meal offering, attributable menu evidence, a qualifying sales format and a verified sample contact are required. Missing evidence goes to review.')
+entry(641,'01','What carries over','The second message adds the cities and a preference for weekly packages. The search retains the first message’s business type and limit.')
+entry(710,'02','Who decides','The model can request evidence and explain a match. Only the operator can record interest. The server validates a draft and has no sending tool.')
 finish()
-page(3,'03    /    Architecture','Where decisions happen','The browser edition runs on its own. A second, isolated exercise tests the database contract. You can inspect each boundary independently.')
-cap(46,227,'A    /    Interactive browser edition')
-row(246,['Conversation|English fixture adapter','Contract validation|Known fields and scope','Operator|Confirm saved sample'])
-row(320,['Qualification|Evidence and contact','Built-in CRM|Lead and outcome','Draft recovery|Lead and current plan'])
-para(46,401,'IndexedDB saves the record and conversation together. Each write checks the version read by the operator. A stale tab receives a conflict and reloads the current record.')
-cap(46,473,'B    /    Local Supabase exercise')
-row(492,['Authenticated subject|Test claim in Postgres','proof_step RPC|Locked lead and offer','Private rows|RLS and unique draft'])
-para(46,574,'An isolated Supabase Postgres container verifies row visibility, restricted writes and concurrent requests. A Deno handler tests the interpretation contract separately. The browser never connects to this database.')
+page(3,'03    /    Architecture','Where decisions happen','The recording runs the Edge handler in Deno with local Supabase Postgres. A separate restricted cloud check verifies the deployed function with AI disabled.')
+cap(46,227,'A    /    Request and tool loop')
+row(246,['English workspace|Message and revision','Edge Function|Session and budget','OpenAI Responses|Strict tool arguments'])
+row(320,['Validated tool call|Bounded inputs','Domain rules|CRM and current offer','Model receives result|Structured response'])
+para(46,402,'The handler limits the conversation context and sends only the synthetic scenario. A request can use four tools. Model output cannot authorize a price change, contact a customer or execute SQL.')
+cap(46,473,'B    /    Persistence')
+row(492,['Versioned write|Session and action','PostgREST RPC|Lock and validate','Private tables|CRM and proposal'])
+para(46,574,'The server records actual usage and updates the visitor’s workspace. A stale revision rolls back the commercial write. Usage is retained even if the business update fails.')
 box(46,648,520,104,'#efeffa',9)
-text(62,674,'Original PIC boundary',13,purple,'Bold')
-para(62,697,'The original Edge Function can call a configured AI model. Server-side rules govern permissions, research budgets and commercial changes. Research and outreach require additional controls. The demo has no live transport.',483,10.5)
+text(62,674,'An independent evaluation edition',13,purple,'Bold')
+para(62,697,'The private product uses structured interpretation. This demo adds a bounded function-calling loop. Its standalone guided build uses IndexedDB and a local parser. No production records or external CRM participate.',483,10.5)
 finish()
-page(4,'04    /    Technical evidence','One lead across the workflow','Green Table Kitchen already has lead L-104. Its account, sample email, menu evidence and activity log stay together when the reviewer simulates interest.')
+page(4,'04    /    CRM and commercial workflow','One lead across the workflow','Green Table Kitchen already has lead L-104. Its account, sample email, menu evidence and activity log stay together when the reviewer simulates interest.')
 image('crm',204)
-entry(565,'01','Trace the handoff','In src/domain.js, handle links the saved result to account A-104. The second qualified company creates L-105. The review case receives no lead.')
-entry(638,'02','Trace the write','In the SQL exercise, proof.leads joins the agent and product. A composite foreign key keeps each proposal within its visitor, company and product.')
-entry(709,'03','Repeat the request','Six independent database clients requested a draft concurrently. They returned one ID, with one persisted row for the current offer.')
+entry(558,'01','Trace the handoff','Green Table keeps account A-104. Fresh Route Meals gets lead L-105. Harbor Lunch lacks a qualifying format and a verified contact, so it receives no lead.')
+entry(631,'02','Check the offer','An explicit expression of interest allows Astrid to prepare a proposal. The offer comes from PostgreSQL and costs R$149 per month in this scenario.')
+entry(704,'03','Repeat the request','The second request returns P-104 on L-104. Review the single creation event in the lead history. There is no way to send or publish the proposal.')
 finish()
-page(5,'05    /    Skills and authorship','What the evidence supports','Start with the observable result, then use the matching test or source file. The recording demonstrates the browser journey. Database evidence is separate.')
+page(5,'05    /    Supabase implementation','A private workspace for each visitor','The Edge handler issues a random session credential. Only its digest reaches the database. A session expires after 24 hours. Reset clears its commercial records and keeps usage intact.')
+row(220,['Session|Revision and history','Lead|Visitor and company','Draft|Lead, plan and price'])
+row(296,['Limits|Daily and monthly','Reservation|Maximum allowance','Run receipt|Usage and tool events'])
+entry(410,'01','Seven tables in pic_agents','Sessions, companies, leads, offers, drafts, limits and runs use row-level security. Three reserved schemas are empty. Browser roles have no direct access.')
+entry(488,'02','One service-only RPC','The Edge handler authenticates the visitor. The RPC scopes each write to the digest. Service access bypasses RLS, so this check is essential.')
+entry(566,'03','Prevent stale writes and duplicates','The transaction locks the session and checks the revision. Unique keys protect drafts. Composite foreign keys bind the lead, product, visitor and offer.')
+entry(654,'04','Restricted cloud check','A request without the temporary review credential received HTTP 403. A stale write received 409. A fresh read recovered P-104. The second visitor had no drafts.')
+finish()
+page(6,'06    /    Technical evidence','What the run recorded','The screen below comes from the live recording. Agent Activity reports a real tool call, elapsed time, input and output tokens and local persistence.')
+image('activity',205)
+entry(550,'01','18 evaluation turns and 6 recorded turns','The provider reported 39,221 input and 1,998 output tokens. The estimated list-price cost was about US$0.0384. Billing was not independently verified.')
+entry(626,'02','The first run exposed errors','12 of 16 initial checks passed. The model guessed locations and mishandled quantity and evidence. Two focused retests passed after corrections. The full set was not rerun.')
+entry(703,'03','Reproducible checks','Run the Node, Deno, browser and SQL tests. Six concurrent requests competed for one remaining budget reservation. Exactly one succeeded.')
+finish()
+page(7,'07    /    Skills and authorship','What the evidence supports','Start with the observable result, then use the matching test or source file. The recorded journey uses OpenAI and a local database. The cloud check used guided requests.')
 for i,(name,verdict,desc) in enumerate([
-    ('AI Agents & Assistants','Partial','Provider contract, clarification, capability checks and context. No live inference is demonstrated.'),
+    ('AI Agents & Assistants','Live run','Real model responses, structured tool calls and bounded context. Server rules protect decisions that require operator input.'),
     ('CRM / ERP Integrations','Internal CRM','Evidence and contact flow into the existing lead, then into a draft. No third-party CRM or ERP is connected.'),
-    ('System Integration','Demonstrated','The parser, domain rules, CRM and draft store exchange validated records. External transports are disabled.'),
-    ('Supabase','Demonstrated locally','Fourteen pgTAP checks, a six-client race and two Deno tests. No hosted instance or live authentication flow.')]):
+    ('System Integration','Demonstrated','The Edge handler, model, CRM and draft store exchange validated records. External transports are disabled.'),
+    ('Supabase','Restricted cloud','Seven private tables, a service-only RPC and a deployed Edge Function. Public access is disabled.')]):
     y=212+78*i
     box(46,y,520,1,'#dddfea')
     text(46,y+22,name,12,ink,'Bold')
@@ -126,16 +140,16 @@ text(46,694,'View the Tech Tupã portfolio  /  techtupa.com.br/en/projects/',11,
 c.linkURL(url,(46,H-702,440,H-679),relative=0)
 para(46,727,'The original repository is private. The public case establishes context. It does not independently authenticate each private commit.',518,10.5)
 finish()
-page(6,'06    /    Reviewer guide','Verify the draft yourself','Start the local edition with npm ci, npm run build and npm start. Open the loopback URL shown in the terminal. No account is required.')
+page(8,'08    /    Reviewer guide','Verify the draft yourself','Start the local edition with npm ci, npm run build and npm start. Open the loopback URL shown in the terminal. No account is required.')
 image('proposal',200)
-entry(560,'01','00:14–00:45    Request and qualify','Submit both suggested messages. Choose Qualify saved sample. Check the weekly kits, frozen bundles and the exception for Harbor Lunch.')
-entry(628,'02','00:45–01:04    Inspect the CRM','Open Green Table Kitchen, review the unsent email and simulate interest. The history records the fictional outcome on L-104.')
-entry(696,'03','01:04–01:19    Reopen and reload','Submit the example proposal request twice. Check P-104 on L-104, reload and use Reset demo. Public demo, source and video links await approval.')
+entry(560,'01','00:02–00:33    Request and qualify','In guided mode submit both examples, then choose Qualify saved sample. Check the weekly kits, frozen bundles and the exception for Harbor Lunch.')
+entry(628,'02','00:34–00:58    Inspect the CRM','Open Green Table Kitchen, review the unsent email and simulate interest. The history records the fictional outcome on L-104.')
+entry(696,'03','00:59–01:20    Reopen and reload','Submit the example proposal request twice. Check P-104 on L-104, reload and use Reset demo. Public demo, source and video links await approval.')
 finish()
 c.save()
 pages=PdfReader(file).pages
-assert len(pages)==6
+assert len(pages)==8
 for page in pages:
     assert len(page.extract_text())>420
 subprocess.run(['pdftoppm','-png','-scale-to','810',str(file),'work/page'],check=True)
-print('Six pages rendered and extracted')
+print('Eight pages rendered and extracted')

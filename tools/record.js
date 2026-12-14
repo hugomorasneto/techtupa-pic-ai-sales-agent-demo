@@ -3,6 +3,8 @@ import { chromium } from "playwright";
 import { resolve } from "node:path";
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+if (process.argv[3] !== "--authorized")
+  throw Error("Supervised recording requires approval");
 const dir = resolve(process.argv[2] || "work");
 mkdirSync(dir + "/frames", { recursive: true });
 const timeline = JSON.parse(readFileSync(dir + "/timeline.json"));
@@ -13,13 +15,15 @@ try {
     deviceScaleFactor: 4 / 3,
     bypassCSP: true,
   });
-  page.setDefaultTimeout(3500);
+  page.setDefaultTimeout(45000);
   await page.route("**/*", (route) =>
-    new URL(route.request().url()).origin === "http://127.0.0.1:4186"
+    ["http://127.0.0.1:4188", "http://127.0.0.1:4191"].includes(
+      new URL(route.request().url()).origin,
+    )
       ? route.continue()
       : route.abort(),
   );
-  await page.goto("http://127.0.0.1:4186/pic-agents/");
+  await page.goto("http://127.0.0.1:4188/pic-agents/");
   await page.waitForSelector("#desk h2");
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => {
@@ -83,7 +87,10 @@ try {
     if (click) {
       await until(t);
       await page.mouse.click(x, y, { delay: 95 });
-      await page.waitForTimeout(220);
+      await page.waitForFunction(
+        () => !document.querySelector("#submit").disabled,
+      );
+      await page.waitForTimeout(140);
       console.log(
         selector,
         now(),
@@ -93,33 +100,43 @@ try {
     }
   }
   const at = (n) => timeline[n - 1].start;
-  await move(at(3), "#avatar", false, 0.85, 0.8);
-  await move(at(4), "small", false, 0.95, 1.1);
-  await move(at(5), "#message", false, 0.81, 0.7);
-  await move(at(6) - 0.35, "#submit", true);
-  await move(at(7), "#thread .line:last-child", false, 0.88, 0.95);
-  await move(at(8) + 0.5, "#message", false, 0.84, 0.85);
-  await move(at(9) - 0.65, "#submit", true);
-  await move(at(9) + 1.2, "dl>div:nth-child(3)", false, 0.65, 0.6);
-  await move(at(11) - 0.55, "[data-action=qualify]", true);
-  await move(at(12) + 0.4, "article p", false, 0.74, 0.9);
-  await move(at(13), "article:last-child .chip", false, 0.88, 1.15);
-  await move(at(14) + 1.05, "[data-action=lead]", true);
-  await move(at(15), ".evidence", false, 0.72, 0.8);
-  await move(at(15) + 2.4, ".log", false, 0.8, 0.6);
-  await move(at(16) + 0.6, ".paper", false, 0.93, 0.85);
-  await move(at(17) + 2.05, "[data-action=interest]", true);
-  await move(at(18), ".log li:last-child", false, 0.87, 0.85);
-  await move(at(19), "#message", false, 0.92, 0.75);
-  await move(at(20) - 0.6, "#submit", true);
-  await move(at(20) + 1.2, ".offer h3", false, 0.63, 0.9);
-  await move(at(21) + 0.4, ".price", false, 0.6, 0.87);
-  await move(at(22) - 1, ".row .meta", false, 0.94, 1.2);
-  await move(at(22) + 0.76, "#submit", true);
-  await move(at(23), "#thread .line:last-child", false, 0.91, 0.94);
-  assert(
-    (await page.locator("#thread").innerText()).includes("Reopened P-104"),
-  );
+  const shot = async (i) =>
+    page.screenshot({ path: dir + "/screen-" + i + ".png" });
+  async function ask(t, text) {
+    await until(t - 1);
+    if (text) await page.fill("#message", text);
+    await move(t, "#submit", true);
+    assert.equal(await page.innerText("#mode"), "Live AI");
+    console.log(
+      (await page.innerText("#thread .line:last-child")).slice(0, 115),
+    );
+  }
+  assert.equal(await page.innerText("#mode"), "OpenAI ready");
+  await ask(2.4);
+  await shot("scope");
+  await move(at(4), "#thread .line:last-child", false, 0.83, 0.8);
+  await move(at(6), "#message", false, 0.65, 0.73);
+  await ask(at(7));
+  await shot("qualification");
+  await move(at(9), "article .chip");
+  await move(at(11), "article:last-child .chip");
+  await ask(at(12), "Why did you select Green Table Kitchen?");
+  await move(at(14) + 0.6, ".evidence", false, 0.75, 0.88);
+  await ask(at(15), "Show me its commercial history.");
+  await shot("crm");
+  await move(at(16) + 1, ".log", false, 0.78, 0.65);
+  await move(at(17) + 0.8, "[data-action=interest]", true);
+  await move(at(18), ".log li:last-child", false, 0.9, 0.75);
+  await ask(at(19));
+  await shot("proposal");
+  await move(at(21), ".price", false, 0.8, 0.75);
+  await ask(at(22) - 0.9);
+  await shot("recovery");
+  await move(at(23) + 0.3, "#activity summary", true);
+  await move(at(23) + 1.7, "#activity details summary", true);
+  await shot("activity");
+  assert((await page.innerText("#desk")).includes("L-104"));
+  await move(at(24) + 1, ".note", false, 0.82, 0.8);
   await until(timeline.at(-1).end + 1.3);
   await cdp.send("Page.stopScreencast");
   assert(frames.length > 100);

@@ -6,30 +6,33 @@ from kokoro_onnx import Kokoro
 import onnxruntime
 
 # Each line break is a semantic subtitle break. Each cue is synthesized separately.
-script="""This is Tech Tupã’s|Commercial Intelligence Platform.
-Hugo Moraes Neto led the product work.
-Here’s how Astrid helps a sales team|prepare a proposal.
-The companies are fictional,|and the AI provider is simulated.
-We’ll look for three meal delivery businesses|that could use online ordering.
+script="""Let’s ask Astrid for three meal delivery|businesses that could use online ordering.
+A live OpenAI model interprets the request.
+The businesses are fictional.
 One detail is missing.
 Astrid asks which cities to include.
 We’ll choose Canoas and Gravataí|in southern Brazil.
-The request still includes the business type|and the same number of prospects.
-We can now check a saved sample.
+We’ll also give priority|to weekly meal packages.
+Astrid keeps the original limit|of three businesses.
+A search tool checks the saved listings.
 Two businesses qualify.
-Green Table Kitchen advertises weekly meal kits|and lists a contact address.
-Harbor Lunch needs review.|There’s no evidence of scheduled orders.
-Let’s open Green Table in the built-in CRM.
-Here’s the existing lead,|along with its source and activity history.
-We can review the first email|without sending anything.
-Let’s simulate a conversation|where the buyer asks for a proposal.
-That outcome appears on the same lead.
-Now we can ask Astrid for a draft.
-The system checks the lead|and selects the current offer.
-Here are the monthly price, the terms,|and the original lead reference.
+Harbor Lunch needs a closer look.
+Why did Green Table Kitchen qualify?
+Astrid checks the evidence.
+The menu lists weekly meal kits for preorder,|and the sample includes a verified contact.
+Let’s ask for the company’s commercial history.
+Here’s the same lead in the built-in CRM,|along with an unsent email.
+We’ll simulate a buyer asking for a proposal.
+That decision is recorded on the lead.
+Now let’s request a draft.
+The system checks the current offer|and saves the proposal in local Supabase.
+Notice the monthly price|and the link to the original lead.
 Ask again, and the same draft opens.
-It stays here for human review.|Nothing goes out to the customer."""
-models,base=map(Path,sys.argv[1:])
+Sending is disabled.|A person reviews the terms.
+Hugo Moraes Neto led this product at Tech Tupã."""
+models,base=map(Path,sys.argv[1:3])
+technical=len(sys.argv)>3
+if technical:script=Path(sys.argv[3]).read_text(encoding='utf8').strip()
 base.mkdir(exist_ok=True,parents=True)
 onnxruntime.set_default_logger_severity(3)
 tts=Kokoro(str(models/'kokoro-v1.0.fp16.onnx'),str(models/'voices-v1.0.bin'))
@@ -40,10 +43,12 @@ def stamp(t):
     return f"00:{ms//60000:02d}:{ms//1000%60:02d}.{ms%1000:03d}"
 srt=vtt=''
 for n,line in enumerate(script.splitlines(),1):
-    words=line.replace('|',' ').replace('Tech Tupã','Tech Too Pah').replace('Hugo Moraes Neto','Oogo Morais Netto').replace('CRM','C R M').replace('Gravataí','Grah vah tah EE').replace('Canoas','Kah NO ahs').replace('AI','A I')
-    if n==8:
+    words=line.replace('|',' ').replace('Tech Tupã','Tech Too Pah').replace('Hugo Moraes Neto','Oogo Morais Netto').replace('CRM','C R M').replace('Gravataí','Grah vah tah EE').replace('Canoas','Kah NO ahs').replace('OpenAI','Open A I').replace('Supabase','Soopa base')
+    if technical: words=words.replace('Deno','Dee No').replace('Postgres','Post Gress')
+    if n==3 and technical: words='ði ˌɪntɚˈæktɪv ɹɪkˈɔɹdɪŋ jˈuːzɪz ə ɹˈiːəl ˈoʊpən ˌeɪ ˈaɪ mˈɑːdəl ænd ə lˈoʊkəl sˈuːpəbˌeɪs dˈeɪtəbˌeɪs.'
+    if n==6 and not technical:
         words='wɪl tʃˈuːz kɑːnˈoʊɑs ænd ɡɹævɑːtɑːˈiː ɪn sˈʌðɚn bɹɐzˈɪl.'
-    a,sr=tts.create(words,voice='af_heart',speed=1.02,is_phonemes=n==8)
+    a,sr=tts.create(words,voice='af_heart',speed=1.02,is_phonemes=(n==6 and not technical) or (n==3 and technical))
     assert sr==24000 and np.isfinite(a).all()
     ix=np.where(np.abs(a)>.003)[0]
     a=a[max(0,ix[0]-1800):ix[-1]+2400]
@@ -51,7 +56,7 @@ for n,line in enumerate(script.splitlines(),1):
     a[-140:]*=np.linspace(1,0,140)
     start=sum(map(len,chunks))/sr
     end=start+len(a)/sr
-    pause=max(.38,26.866-end) if n==8 else (.38 if n!=23 else 1.1)
+    pause=(.56 if n!=len(script.splitlines()) else 1.1)
     chunks.extend([a,np.zeros(round(sr*pause),dtype=np.float32)])
     cue=f"{stamp(start)} --> {stamp(end+.12)}"
     caption=line.replace('|','\n')

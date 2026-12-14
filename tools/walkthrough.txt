@@ -1,0 +1,24 @@
+Here is the technical path behind Astrid, a sales assistant in Tech Tupã’s commercial intelligence platform.
+We’ll follow a fictional meal supplier from an English request to a saved proposal.
+The interactive recording uses a real OpenAI model and a local Supabase database.
+The browser submits the request with a workspace revision and a random request identifier.
+A Deno handler checks the visitor’s session. No database credentials go to the browser.
+Before contacting the model, the server reserves a spending allowance in a transaction.
+The model receives a short conversation history, the current search scope, and eight tool definitions.
+When a location is missing, the application asks for clarification instead of picking a city.
+The search tool accepts two supported cities, a quantity, and a weekly meal preference.
+Green Table Kitchen advertises weekly meal kits for preorder and has a verified sample address.
+Harbor Lunch lists a daily menu, with no scheduled orders and no verified contact.
+Only qualified companies enter the sales workflow. The model cannot change these rules.
+The commercial history tool returns the existing lead, along with its activity timeline.
+Simulating interest is a separate human action. It enables a proposal for the selected lead.
+The current plan and price come from the database. There’s no tool for changing the price.
+Here, the second proposal request reaches the same draft. The account and lead stay linked.
+The activity panel records which tool ran, how long the request took, and the model’s token counts.
+The commercial history has just one creation event. No message goes to a buyer.
+In Postgres, the session row is locked while the server checks the version.
+Two tabs can read the same revision. Only the first write succeeds. The other tab must refresh.
+A separate concurrency test gave six visitors enough shared budget for just one reservation. Only one succeeded.
+We also tested a restricted cloud deployment with paid inference switched off.
+The cloud function recovered the draft and rejected a stale write. A second visitor saw an empty workspace.
+The standalone guided edition remains available for review without credentials. It uses a simulated provider.

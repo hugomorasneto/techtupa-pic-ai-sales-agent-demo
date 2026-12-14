@@ -11,6 +11,16 @@ cues=json.loads(Path('timeline.json').read_text())
 with wave.open('voice.wav') as w:
     duration=w.getnframes()/w.getframerate()
 assert 75<duration<85 and abs(frames[-1]['t']-duration)<6
+# Chromium can emit a device-scale frame before the CSS-size stream.
+from PIL import Image
+from collections import Counter
+sizes=[Image.open(f['frame']).size for f in frames]
+size=Counter(sizes).most_common(1)[0][0]
+for idx,shape in enumerate(sizes):
+    if shape!=size:
+        target=f'frames/norm-{idx}.jpg'
+        subprocess.run([ff,'-loglevel','error','-y','-i',frames[idx]['frame'],'-vf',f'scale={size[0]}:{size[1]}','-q:v','1',target],check=True)
+        frames[idx]['frame']=target
 with open('take.ffconcat','w',encoding='ascii') as f:
     print('ffconcat version 1.0',file=f)
     for i,r in enumerate(frames):
@@ -36,12 +46,12 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
         text=cue['text'].replace('\n',r'\N')
         assert text.count(r'\N')<=1
         print(f"Dialogue: 0,{timestamp(cue['start'])},{timestamp(cue['end']+.12)},Default,,0,0,0,,{text}",file=f)
-title='Tech-Tupa-PIC-AI-Sales-Agent-Reworkio-EN'
+title='Tech-Tupa-PIC-Astrid-Live-AI-Reworkio-EN-V2'
 args=[ff,'-loglevel','error','-y','-f','concat','-safe','0','-i','take.ffconcat','-i','voice.wav','-filter_complex',
       '[0:v]fps=30,scale=1584:960:flags=lanczos,setsar=1,pad=1920:1080:168:0:color=0x070E1B,split=2[a][b];[a]ass=english.ass[captioned];[b]null[clean];[1:a]loudnorm=I=-16:TP=-1.5:LRA=9,aresample=48000,asplit=2[en1][en2]']
 for i,variant in enumerate(['captioned','clean'],1):
     file=out/(title+('' if i==1 else '-Clean')+'.mp4')
-    args+=['-map','['+variant+']','-map',f'[en{i}]','-t',str(duration),'-c:v','libx264','-preset','veryfast','-crf','15','-threads','4','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart',str(file)]
+    args+=['-map','['+variant+']','-map',f'[en{i}]','-t',str(duration),'-fps_mode','cfr','-r','30','-c:v','libx264','-preset','veryfast','-crf','15','-threads','4','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart',str(file)]
 subprocess.run(args,check=True)
 for f in ['Narration.vtt','Narration.srt','Transcript.txt']:
     shutil.copyfile(f,out/f)

@@ -7,7 +7,7 @@ base,out=[Path(i).resolve() for i in sys.argv[1:]]
 cues=json.loads((base/'timeline.json').read_text())
 for i,c in enumerate(cues):
     assert len(c['text'].splitlines())<=2 and c['start']<c['end'] and (i==0 or c['start']>cues[i-1]['end']+.12)
-for file in out.glob('*.mp4'):
+for file in out.glob('*Reworkio*.mp4'):
     edition='clean' if 'Clean' in file.name else 'sub'
     with av.open(str(file)) as a:
         v=a.streams.video[0]

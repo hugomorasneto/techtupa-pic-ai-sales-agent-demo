@@ -6,7 +6,7 @@ for (const [width, height] of [
 ]) {
   const page = await browser.newPage({ viewport: { width, height } });
   page.on("pageerror", console.error);
-  await page.goto("http://127.0.0.1:4186/pic-agents/");
+  await page.goto("http://127.0.0.1:4188/pic-agents/");
   for (const [i, selector] of [
     "",
     "#submit",
@@ -18,7 +18,10 @@ for (const [width, height] of [
     "#submit",
   ].entries()) {
     if (selector) await page.locator(selector).first().click({ timeout: 2200 });
-    await page.waitForTimeout(130);
+    await page.waitForSelector("#desk h2");
+    await page.waitForFunction(
+      () => !document.querySelector("#submit").disabled,
+    );
     console.log(
       i,
       await page.locator("#desk h2").textContent({ timeout: 2000 }),
@@ -28,7 +31,7 @@ for (const [width, height] of [
       ]),
     );
     await page.screenshot({
-      path: "work/" + width + "-" + i + ".png",
+      path: "work/v2/" + width + "-" + i + ".png",
       fullPage: true,
     });
   }
