@@ -1,36 +1,84 @@
-# How a request becomes a draft
+# From a conversation to a proposal
+
+The [public workspace](https://hugomorasneto.github.io/techtupa-pic-ai-sales-agent-demo/) uses the existing static site and a hosted, origin-checked endpoint. No proxy, account or DNS change is required. The service never connects to the original product. Only the demo's three synthetic menu listings and current offer are available.
+
+## 1. Components
+
+~~~mermaid
+flowchart LR
+  P[GitHub Pages] -->|HTTPS POST| E[Astrid Edge Function]
+  E -->|Responses| O[OpenAI]
+  E -->|Validated command| D[Domain and CRM]
+  E -->|Service only| R[PostgREST RPC]
+  R --> S[(Private Postgres)]
+  P -->|Standalone guided| B[(IndexedDB)]
+~~~
+
+## 2. Agent loop
 
 ~~~mermaid
 sequenceDiagram
-  participant UI as English workspace
-  participant E as Astrid Edge handler
-  participant DB as PostgREST / PostgreSQL
-  participant AI as OpenAI Responses
-  UI->>E: Bearer, revision, request ID and command
-  E->>DB: Read by session digest
-  opt Supervised model turn
-    E->>DB: Reserve spend under transaction lock
-    E->>AI: Bounded context and eight tool schemas
-    loop Up to four calls
-      AI-->>E: Function name and arguments
-      E->>E: Validate, apply domain rules to working copy
-      E->>AI: Function result and call ID
-    end
-    AI-->>E: Structured English answer and usage
-    E->>DB: Settle usage independently of the CRM write
-  end
-  E->>DB: Check revision and persist workspace, leads and draft atomically
-  DB-->>UI: Saved state via handler
+ participant V as Reviewer
+ participant E as Edge
+ participant M as GPT-5.4 mini
+ participant T as Business tools
+ V->>E: Request and saved revision
+ E->>E: Check domain, session and allowance
+ E->>M: Bounded context and strict schemas
+ loop Up to four tools
+   M->>E: Function name and arguments
+   E->>T: Check arguments and predicates
+   T-->>E: Structured result
+   E->>M: Function output with call ID
+ end
+ M-->>E: Structured response and usage
+ E->>E: Reconcile charge, verify facts and save
+ E-->>V: Record, answer and action receipt
 ~~~
 
-The guided path calls the [same business transitions](../supabase/functions/_shared/domain.js) without a provider request. The standalone [store](../src/store.js) adds browser transaction protection. The [Edge handler](../supabase/functions/astrid/index.js) uses a private service-only RPC through PostgREST. [Tool execution](../supabase/functions/astrid/agent.js) works on the server copy of the saved session and offer. Results become durable only on successful commit. A stale revision rejects the update. An incomplete response leaves the last saved commercial state intact.
+## 3. Isolation
 
 ~~~mermaid
-erDiagram
- SESSIONS ||--o{ LEADS : owns
- COMPANIES ||--o{ LEADS : identifies
- LEADS ||--o| DRAFTS : has
- OFFERS ||--o{ DRAFTS : prices
+flowchart TB
+ A[Tab A] --> H[Server digest A]
+ B[Tab B] --> J[Server digest B]
+ H --> U[Workspace A] --> L[Lead A] --> X[Draft A]
+ J --> V[Workspace B] --> M[Lead B] --> Y[Draft B]
+ U -. usage survives reset .-> R[(Usage ledger)]
+ V -. usage survives reset .-> R
 ~~~
 
-Session JSON holds the last 32 messages, search filters, display state, CRM snapshot and recent activity. The transaction also maintains relational records for identity, history, interest, price and product constraints. The server's three saved menu listings are versioned fixtures. Runs retain pseudonymous usage independently of session deletion. Limits apply to this demo only. The private product, its other agents, external research and communication channels have no runtime connection.
+The [connection](../src/connection.js) uses an opaque server-issued capability. The [handler](../supabase/functions/astrid/index.js) sends a digest to the RPC. The browser never chooses a database key. Duplicate tabs may inherit the same capability. Versions protect simultaneous writes. A quota ticket cannot read a workspace.
+
+## 4. Financial decision
+
+~~~mermaid
+flowchart LR
+ V[Validate] --> C{Quota and budget?}
+ C -->|No| G[Guided mode]
+ C -->|Yes| R[Reserve USD 0.075]
+ R --> M[Call model]
+ M --> U{Complete usage?}
+ U -->|Yes| T[Settle measured cost]
+ U -->|No| H[Keep full hold]
+~~~
+
+Settlement is independent of a successful business commit. See [financial controls](cost-controls.md).
+
+## 5. Commercial decision
+
+~~~mermaid
+flowchart LR
+ A[Quantity and cities] --> B{Evidence and contact?}
+ B -->|Missing| C[Manual review]
+ B -->|Present| D[Open CRM and first draft]
+ D --> E[Human simulates interest]
+ E --> F[Validate current offer]
+ F --> G{Draft exists?}
+ G -->|No| H[Create P-104]
+ G -->|Yes| I[Recover P-104]
+ H --> J[Human review only]
+ I --> J
+~~~
+
+The [agent](../supabase/functions/astrid/agent.js) and the [guided interpreter](../supabase/functions/_shared/provider.js) share [commercial transitions](../supabase/functions/_shared/domain.js). The standalone [store](../src/store.js) uses browser transactions. No transport can contact buyers.

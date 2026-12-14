@@ -1,22 +1,25 @@
 # Tech Tupã PIC · Astrid AI Sales Agent
 
-[![Green Table Kitchen’s proposal in the PIC workspace](docs/screenshots/cover.png)](https://hugomorasneto.github.io/techtupa-pic-ai-sales-agent-demo/)
+**[Try Astrid](https://hugomorasneto.github.io/techtupa-pic-ai-sales-agent-demo/)** · [Reviewer guide](docs/reviewer-guide.md) · [Technical proof](docs/Tech-Tupa-PIC-Astrid-Technical-Proof-EN-V3.pdf) · [22 observed cases](docs/evaluation.md) · [Actions](https://github.com/hugomorasneto/techtupa-pic-ai-sales-agent-demo/actions/workflows/check.yml)
 
-**[Open the guided demo](https://hugomorasneto.github.io/techtupa-pic-ai-sales-agent-demo/)** · [Reviewer guide](docs/reviewer-guide.md) · [Technical proof (PDF)](docs/Tech-Tupa-PIC-Astrid-Technical-Proof-EN-V2.pdf) · [Automated checks](https://github.com/hugomorasneto/techtupa-pic-ai-sales-agent-demo/actions/workflows/check.yml)
+**Hugo Moraes Neto** · Founder & Product Lead | AI & Digital Products · Tech Tupã
 
-Which meal suppliers take preorders? Which account should receive a proposal? Ask Astrid, check the menu evidence and record a fictional buyer’s interest. Request the proposal twice. **P-104 stays linked to L-104**, with one creation event and no delivery.
+Which kitchen takes advance orders? Ask Astrid to check three fictional listings, inspect the menu evidence and open a qualified lead. A person decides whether to simulate interest. Request a proposal twice and verify that **P-104 stays on L-104 with one creation event**. Nothing is sent.
 
-This is an independent English evaluation of the commercial handoff in Tech Tupã’s Commercial Intelligence Platform. The previous PIC proof covered supplier sources and retry behavior. [Hugo Moraes Neto led the product work](docs/authorship.md). The implementation and media were AI-assisted.
+[![The same proposal reopened on Green Table Kitchen’s account](docs/screenshots/cover.png)](https://hugomorasneto.github.io/techtupa-pic-ai-sales-agent-demo/)
 
-## Try Astrid in your browser
+## Try one deal
 
-[Start the guided demo](https://hugomorasneto.github.io/techtupa-pic-ai-sales-agent-demo/) without signing in. Submit both suggested messages, choose **Qualify saved sample** and open Green Table Kitchen. Simulate interest and request a proposal twice. Reload to check that the same proposal remains. Reset when you finish.
+1. Submit the editable example. Add Canoas and Gravataí when asked. If guided, choose **Qualify saved sample**.
+2. Try “Why did Green Table Kitchen qualify?” or open its CRM record. Check the unsent email.
+3. Simulate interest. Submit the proposal request twice. Reload the same tab.
+4. Expand **Agent Activity → Technical details** for tool names, validation, time, model and actual tokens on live turns.
 
-This public edition uses a local parser and stores fictional records in your browser. It makes no OpenAI or Supabase requests. The [recorded activity](docs/screenshots/activity.png) comes from a separate supervised run with a real model.
+No account required. Use fictional input only. When available, OpenAI interprets the request and calls tools through a Supabase Edge Function. The server enforces the commercial rules and formats grounded replies. The workspace expires after 24 hours. Limits can switch the experience to guided mode. The [standalone guided option](https://hugomorasneto.github.io/techtupa-pic-ai-sales-agent-demo/?guided=1) uses IndexedDB.
 
-## Run the guided edition locally
+The previous PIC case covered source quality. This proof follows a conversation into a built-in CRM, through a human decision to a recoverable draft. [Hugo led the product work](docs/authorship.md). This independent reconstruction and its media were AI-assisted.
 
-Use Node 24 and npm. No key or login required.
+## Reproduce the free checks
 
 ~~~sh
 npm ci
@@ -24,31 +27,6 @@ npm run build
 npm start
 ~~~
 
-Open [the browser edition](http://127.0.0.1:4186/pic-agents/). Submit the two editable suggestions, choose **Qualify saved sample**, open Green Table’s CRM lead, simulate interest and submit the proposal request. Repeat and reload. Use fictional text only.
+Use Node 24. Open [the standalone demo](http://127.0.0.1:4186/pic-agents/). For a disposable database use npm run labs with Docker. Follow [testing](docs/testing.md) for all checks.
 
-For the database edition, run **npm run labs** instead of npm start with Docker available. Wait for the [integrated workspace](http://127.0.0.1:4188/pic-agents/). This starts a disposable Supabase Postgres container, PostgREST and the Deno function on loopback. Stop with Ctrl+C. See [database setup](docs/supabase-implementation.md).
-
-| Evidence | Interpretation | Persistence |
-| --- | --- | --- |
-| Standalone build | Guided parser | IndexedDB per browser profile |
-| Local integrated build | Guided by default | Supabase Postgres |
-| Recorded V2 journey | Live OpenAI GPT-5.4 mini with function calls | Local Supabase Postgres |
-| Restricted cloud check | Guided, paid inference disabled | Supabase Cloud, deployed Edge Function |
-
-The [reviewer guide](docs/reviewer-guide.md) pairs the recording with reproducible steps. The [activity screenshot](docs/screenshots/activity.png) shows actual provider usage.
-
-## Verify the evidence
-
-~~~sh
-npm run lint
-npm test
-npm run test:edge
-npm run test:db
-npx playwright install chromium --only-shell
-npm run test:e2e
-npm audit
-~~~
-
-With the local guided stack running, run **npm run test:integration** in a second terminal. No standard test calls OpenAI. See [test results](docs/testing.md), [skill matrix](docs/skills-evidence.md), [architecture](docs/architecture.md), [CRM](docs/crm-integration.md), [tools](docs/agent-tools.md), [OpenAI](docs/openai-integration.md), [cost controls](docs/cost-controls.md), [limitations](docs/demo-limitations.md) and [media](docs/media.md).
-
-[Security](SECURITY.md) · [Rights and notices](RIGHTS.md) · [Tech Tupã portfolio](https://techtupa.com.br/en/projects/)
+[Architecture](docs/architecture.md) · [Tools](docs/agent-tools.md) · [OpenAI](docs/openai-integration.md) · [Supabase](docs/supabase-implementation.md) · [CRM](docs/crm-integration.md) · [Costs](docs/cost-controls.md) · [Boundaries](docs/demo-limitations.md) · [Skills](docs/skills-evidence.md) · [Media](docs/media.md) · [Security](SECURITY.md) · [Rights](RIGHTS.md)

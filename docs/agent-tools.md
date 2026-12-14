@@ -14,3 +14,5 @@
 | get_proposal_draft | company | Retrieve without creating. |
 
 No arbitrary SQL, external destination, administrative action, discount or transport tool exists. The server reads current terms alongside the session, then checks the full offer snapshot for a new draft in the save transaction.
+
+All eight tools were observed in the [V3 hosted evaluation](evaluation.md). The public activity panel distinguishes validated calls from blocked actions and records elapsed time before the final workspace write.

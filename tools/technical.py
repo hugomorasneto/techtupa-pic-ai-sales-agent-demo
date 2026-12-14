@@ -2,7 +2,7 @@ import sys,json,wave,subprocess
 from pathlib import Path
 import imageio_ffmpeg
 base=Path('work/technical')
-out=Path(sys.argv[1])/'Tech-Tupa-PIC-Astrid-Technical-Walkthrough-EN-V2.mp4'
+out=Path(sys.argv[1])/'Tech-Tupa-PIC-Astrid-Technical-Walkthrough-EN-V3.mp4'
 cues=json.loads((base/'timeline.json').read_text())
 with wave.open(str(base/'voice.wav')) as w: duration=w.getnframes()/w.getframerate()
 marks=[0]+[cues[i]['start'] for i in range(3,24,3)]+[duration+.1]

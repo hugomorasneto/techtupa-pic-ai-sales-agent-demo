@@ -1,5 +1,5 @@
 # Use and attribution
 
-All rights reserved by the respective rights holders. This evaluation package grants no open-source license or permission to redistribute the code, product identity or brand assets. Publication and reuse require the owner’s approval.
+Hugo Moraes Neto led product decisions and workflow design at Tech Tupã. The evaluation implementation and English media were AI-assisted. See [authorship](docs/authorship.md). All rights remain with their respective owners. Public access grants no open-source license or permission to redistribute brand assets, code or recordings.
 
-The Tech Tupã mark is used to identify the product. Inter is supplied by @fontsource-variable/inter and icons by lucide-static. The build includes the upstream license texts as inter.txt and lucide.txt in the static output. Their existing licenses govern those assets. Third-party packages retain their own terms. Local voice models and system fonts are not included.
+The Tech Tupã mark identifies the product. Inter comes from @fontsource-variable/inter and icons from lucide-static. The distribution includes inter.txt and lucide.txt with their license terms. Third-party packages retain their own terms. The local Kokoro voice is synthetic. No personal voice recording, model weights or system fonts are distributed.

@@ -13,7 +13,7 @@ for (const file of [
   "activity",
 ]) {
   copyFileSync(
-    "work/v2/screen-" + file + ".png",
+    "work/v3/screen-" + file + ".png",
     "docs/screenshots/" + file + ".png",
   );
 }
@@ -35,7 +35,7 @@ p{font-size:48px;letter-spacing:-1.6px;line-height:1.25;color:#e1e9fa}
 aside{position:absolute;top:122px;left:947px;width:850px;height:829px;background:#0d1727;border:2px solid #526181;border-radius:28px;box-shadow:0 40px 100px #03081980;overflow:hidden}
 aside img{width:1900px;position:absolute;left:-879px;top:-232px}
 footer{position:absolute;bottom:129px;display:flex;align-items:center;gap:22px;color:#c4cde1;font-size:30px}
-aside:after{content:"Live AI  /  Synthetic data  /  Local Supabase";position:absolute;bottom:42px;left:38px;font-size:23px;color:#c5adff}footer:before{content:'';width:65px;height:4px;background:#d4af37}
+aside:after{content:"Live AI  /  Synthetic data  /  Supabase Cloud";position:absolute;bottom:42px;left:38px;font-size:23px;color:#c5adff}footer:before{content:'';width:65px;height:4px;background:#d4af37}
 </style><main><header><img src="${data("src/mark.svg", "image/svg+xml")}">Tech Tupã <span>PIC</span></header><h1>AI Sales<br><em>Agent</em></h1>
 <p>From Lead Qualification<br>to Commercial Proposal</p><aside><img src="${data("docs/screenshots/recovery.png", "image/png")}"></aside><footer>Hugo Moraes Neto</footer></main>`);
 await page.evaluate(() => document.fonts.ready);

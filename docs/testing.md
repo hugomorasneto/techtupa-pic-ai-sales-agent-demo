@@ -1,23 +1,32 @@
-# Verification · 14 December 2026
+# Verification · V3
 
-| Check | Observed result |
-| --- | --- |
-| npm run lint, npm run build, npm audit | PASS. ESLint, static build and zero known npm vulnerabilities at check time. |
-| npm test | PASS. 31 Node tests including original sales behavior, A–I variations, strict tools, invalid outputs, timeouts, usage, outages, missing key and access checks. |
-| npm run test:edge | PASS. Deno checks both handlers and runs two V1 interpretation tests. |
-| npm run test:db | PASS. 17 V2 and 14 legacy pgTAP assertions. A six-session budget race admits one reservation. Reset and unknown cost preserve the allowance. The separate V1 draft race yields one stored ID. |
-| npm run test:e2e | PASS. Seven Playwright tests at 1440, 390 and 320 px including keyboard, focus, axe, input escaping, history, reset, two tabs and separate profiles. |
-| npm run test:integration | PASS against npm run labs. The Deno handler, PostgREST and a disposable Supabase database serve the browser. Two tabs compete, one draft persists, a second visitor resets independently and expanded activity passes the targeted axe checks. |
-| Restricted Cloud | PASS. Hosted function, private schemas, access denial, saved P-104, version conflict, replay and independent session. Guided mode only. |
-| Hosted CI and release | [Check the status for each revision](https://github.com/hugomorasneto/techtupa-pic-ai-sales-agent-demo/actions/workflows/check.yml). Deployment requires a successful main branch run. |
-| Physical mobile and full screen-reader audit | Not performed. |
+[Public deployment](https://github.com/hugomorasneto/techtupa-pic-ai-sales-agent-demo/actions/runs/49236539266) · [Pilot inputs, expectations, receipts and state](evaluation.md) · [Current runs](https://github.com/hugomorasneto/techtupa-pic-ai-sales-agent-demo/actions/workflows/check.yml)
 
-Browser plugin not available. The project’s Playwright setup uses Chromium. No uncaught application errors or unexpected requests were observed in the standard journey. These checks do not certify WCAG compliance.
+~~~sh
+npm ci
+npm run lint
+npm run build
+npm test
+npm run test:edge
+npm run test:db
+npx playwright install chromium --only-shell
+npm run test:e2e
+npm audit
+~~~
 
-## Real model evaluation
+Use Node 24 and Docker. Run npm run labs and then npm run test:integration in another shell. Standard CI never requests paid inference.
 
-The initial 16 turns passed 12 automated criteria and failed four. The model guessed the missing cities, selected the wrong evidence for the review case, omitted the missing contact and failed to update the quantity for “a pair”. A further manual finding was confusion between company codes and lead references. A broad geography request also triggered an unnecessary in-sample lookup. The stricter server now guards missing geography, uses the review case and standardizes incomplete evidence. Explicit scope edits can constrain the first tool. Recognized prohibited actions disable tools.
+| Verification | Result |
+|---|---|
+| Static build, lint and audit | Passed. Zero npm findings at review time. |
+| Node and Deno | 36 Node tests and two Deno tests passed. Includes malformed outputs, domain checks, usage, timeout and late replay. |
+| PostgreSQL | 55 pgTAP assertions across the original 14, V2’s 17 and V3’s 24. Six clients competed for a single remaining public reservation. Exactly one succeeded. |
+| Browser | 10 Chromium tests across 1440, 390 and 320 px, including axe, keyboard, stale tabs, double submission, refresh during generation, lost response and fallback. |
+| Local integration | Deno, PostgREST and disposable Supabase. A stale tab conflicted, an independent visitor reset and a single draft persisted. |
+| Cloud | Both migrations verified. Nine RLS tables, service-only RPC, independent sessions, stale 409, replay, reset and two paid workspaces each with one P-104. |
+| Public site | All 13 assets matched the deployed build. Guided journeys before paid activation passed at all three widths with reload, one creation and no targeted axe violations. Live eligibility verified at all widths. The public desktop recording completed six real model turns. |
+| Real model evaluation | V2 initially passed 12/16 with errors in geography, evidence and quantity, plus a misleading identifier. V3 passed the full 16 and six additional criteria once. All eight tools ran. Seven cases were refused without inference. No paid retries. |
 
-Two live retests passed. One required a question before returning companies. The other combined a pair in Canoas and identification of the incomplete listing, returning two companies and the missing evidence for Harbor Lunch. The six-turn recording subsequently retrieved the scope, account evidence and history, created P-104 and recovered it. This is targeted confirmation. The complete original 16 cases were not rerun. See [the evaluation harness](../tools/evaluate.js) and [usage](cost-controls.md).
+The hosted pilot used the same policy with operator-selected workspaces. [The original harness](../tools/evaluate.js) documents the 16-case baseline for supervised V2 runs. It does not authorize public spending. [The new tests](../tests/public.test.js) inject fixtures. Removing the late replay return initially preserved the no-charge assertion but lost the successful response. The strengthened regression now fails on that mutation and passes with the guard restored.
 
-Initial engineering failures included a lock privilege mismatch, a blocked local port, guided requests incorrectly asking for AI and variable-size capture frames affecting encoding. Each was corrected and the affected checks passed on repeat. Standard CI uses no paid provider.
+Browser plugin not available. The project used Playwright Chromium and Chrome DevTools. A first external axe invocation required an explicit browser context. One subsequent wait expired. A repeat with per-step HTTP status observation completed at all widths. A cold-load trace showed LCP 1.688 s and CLS 0.00 versus 0.213 s and 0.00 on V2. The new workspace waits for server issuance. These are single lab samples. Mobile Lighthouse accessibility scored 100. No physical devices, field INP data or full assistive technology audit.

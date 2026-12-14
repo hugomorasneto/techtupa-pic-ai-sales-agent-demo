@@ -46,7 +46,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
         text=cue['text'].replace('\n',r'\N')
         assert text.count(r'\N')<=1
         print(f"Dialogue: 0,{timestamp(cue['start'])},{timestamp(cue['end']+.12)},Default,,0,0,0,,{text}",file=f)
-title='Tech-Tupa-PIC-Astrid-Live-AI-Reworkio-EN-V2'
+title='Tech-Tupa-PIC-Astrid-Live-AI-Reworkio-EN-V3'
 args=[ff,'-loglevel','error','-y','-f','concat','-safe','0','-i','take.ffconcat','-i','voice.wav','-filter_complex',
       '[0:v]fps=30,scale=1584:960:flags=lanczos,setsar=1,pad=1920:1080:168:0:color=0x070E1B,split=2[a][b];[a]ass=english.ass[captioned];[b]null[clean];[1:a]loudnorm=I=-16:TP=-1.5:LRA=9,aresample=48000,asplit=2[en1][en2]']
 for i,variant in enumerate(['captioned','clean'],1):

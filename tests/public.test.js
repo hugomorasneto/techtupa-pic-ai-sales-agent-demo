@@ -142,10 +142,10 @@ test("public gate denies before spending, including late replay", async () => {
   assert.deepEqual((await exercise("on", "Write a poem about meals")).calls, [
     "public_read",
   ]);
-  assert.deepEqual((await exercise("replay")).calls, [
-    "public_read",
-    "public_reserve",
-  ]);
+  const replay = await exercise("replay");
+  assert.equal(replay.status, 200);
+  assert.equal(replay.data.state.version, 1);
+  assert.deepEqual(replay.calls, ["public_read", "public_reserve"]);
 });
 test("public timeout keeps reservation and never saves", async () => {
   const r = await exercise("timeout");

@@ -1,7 +1,8 @@
-# Review boundaries
+# What the proof covers
 
-- Three fictional listings in two cities, one product and one current offer. The weekly preference is retained and the sample is already ordered with the weekly listing first. It is not an open-market search.
-- The guided edition understands a bounded set of English intents. Live output can vary. The initial real evaluation surfaced four failed checks and a misleading lead label. Two targeted retests and the recorded flow passed after corrections. The original full suite was not rerun with paid inference.
-- The video uses local Supabase with a live model. The restricted Cloud test uses the deployed Edge Function with a guided provider. Public live AI, public hosting and remote CI remain unverified.
-- A bearer identifies a browser workspace, not a person. Different profiles can obtain new sessions. Quotas and the global ceiling limit exposure. Public operation needs a separate access and abuse review.
-- Interest is simulated. Only drafts exist. No email, WhatsApp, proposal delivery, negotiation, customer import, campaign, web research or production access occurs.
+- Three fictional companies, two cities and one price plan. The sample already puts weekly kits first. There is no internet search or contact validation outside the fixture.
+- OpenAI requests tools. The server constrains clear intents, validates arguments and formats answers from results. Unusual language can be rejected or misunderstood. Successful pilot examples cannot predict every phrasing.
+- One built-in CRM reconstruction. Interest is a deliberate simulation. The model cannot send, approve or negotiate a draft.
+- Anonymous session capabilities are temporary. New tabs may start separate workspaces. The budget and shared network controls can limit access before a visitor reaches 12 turns. They do not uniquely identify a person.
+- The public site uses Supabase Cloud. The optional standalone guided package uses IndexedDB. Guided requests never consume model credits. A standalone workspace cannot synchronize back to Cloud.
+- Hosting and model availability can change. See [security](../SECURITY.md), [test coverage](testing.md) and [financial controls](cost-controls.md).

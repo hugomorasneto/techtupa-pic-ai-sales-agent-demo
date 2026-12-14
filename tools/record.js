@@ -17,13 +17,28 @@ try {
   });
   page.setDefaultTimeout(45000);
   await page.route("**/*", (route) =>
-    ["http://127.0.0.1:4188", "http://127.0.0.1:4191"].includes(
-      new URL(route.request().url()).origin,
-    )
+    [
+      "https://hugomorasneto.github.io",
+      "https://wevftopovzezgcgtbvse.supabase.co",
+    ].includes(new URL(route.request().url()).origin)
       ? route.continue()
       : route.abort(),
   );
-  await page.goto("http://127.0.0.1:4188/pic-agents/");
+  const receipts = [];
+  page.on("response", async (response) => {
+    if (
+      response.url().endsWith("/astrid") &&
+      response.request().method() === "POST" &&
+      response.ok()
+    ) {
+      const result = await response.json();
+      const run = result.state?.activity?.at(-1);
+      if (run) receipts.push({ ...run, id: undefined });
+    }
+  });
+  await page.goto(
+    "https://hugomorasneto.github.io/techtupa-pic-ai-sales-agent-demo/",
+  );
   await page.waitForSelector("#desk h2");
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => {
@@ -121,6 +136,7 @@ try {
   await move(at(9), "article .chip");
   await move(at(11), "article:last-child .chip");
   await ask(at(12), "Why did you select Green Table Kitchen?");
+  await shot("evidence");
   await move(at(14) + 0.6, ".evidence", false, 0.75, 0.88);
   await ask(at(15), "Show me its commercial history.");
   await shot("crm");
@@ -139,6 +155,7 @@ try {
   await move(at(24) + 1, ".note", false, 0.82, 0.8);
   await until(timeline.at(-1).end + 1.3);
   await cdp.send("Page.stopScreencast");
+  writeFileSync(dir + "/receipts.json", JSON.stringify(receipts, null, 2));
   assert(frames.length > 100);
   frames[0].t = 0;
   writeFileSync(dir + "/capture.json", JSON.stringify(frames));
