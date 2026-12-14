@@ -1,0 +1,17 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select no_plan();
+select ok(not has_schema_privilege('anon',n,'usage'),n||' private') from unnest(array['pic_agents','lead_automation','sorrisync_demo','prodforge_demo']) n;
+select ok(not has_schema_privilege('service_role',n,'usage'),n||' unavailable') from unnest(array['lead_automation','sorrisync_demo','prodforge_demo']) n;
+select is((select count(*)::int from pg_class where relnamespace='pic_agents'::regnamespace and relkind='r' and relrowsecurity),7,'private RLS');
+select ok(not has_function_privilege(r,'public.pic_astrid(text,text,jsonb)','EXECUTE'),r||' cannot invoke') from unnest(array['anon','authenticated']) r;
+select ok(not has_table_privilege('authenticated','pic_agents.sessions','select'),'no directly readable state');
+select ok(not has_table_privilege('service_role','pic_agents.limits','update'),'no config via Edge');
+select lives_ok($q$select public.pic_astrid('start',repeat('a',64),'{}')$q$,'start');
+select throws_ok($q$select public.pic_astrid('read',repeat('b',64),'{}')$q$,'P0001','expired','unknown visitor');
+select throws_ok($q$select public.pic_astrid('reserve',repeat('a',64),jsonb_build_object('id',gen_random_uuid(),'revision',0,'purpose','test'))$q$,'P0001','disabled','default off');
+select throws_ok($q$select public.pic_astrid('save',repeat('a',64),jsonb_build_object('id',gen_random_uuid(),'revision',1))$q$,'P0001','stale','stale revision');
+update pic_agents.sessions set expires=now();
+select throws_ok($q$select public.pic_astrid('read',repeat('a',64),'{}')$q$,'P0001','expired','expired');
+select * from finish();
+rollback;
