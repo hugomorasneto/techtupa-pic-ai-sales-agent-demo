@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env*
+*.log
+test-results/
+playwright-report/
+.cache/
+work/
+media/
+.DS_Store
+supabase/.temp/

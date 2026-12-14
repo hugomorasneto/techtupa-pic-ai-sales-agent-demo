@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'"
+    />
+    <title>AI Sales Agent · Tech Tupã PIC</title>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="brand">
+          <img src="./mark.svg" alt="" width="44" height="44" />Tech Tupã
+          <span>PIC</span>
+        </div>
+        <div class="actions">
+          <button id="help">How this demo works</button
+          ><button id="reset">Reset demo</button>
+        </div>
+      </nav>
+    </header>
+    <main>
+      <div class="top">
+        <div>
+          <div class="eyebrow">Commercial Intelligence Platform</div>
+          <h1>AI Sales Agent</h1>
+        </div>
+        <span class="flag">Interactive Demo · Synthetic Data</span>
+      </div>
+      <div class="layout">
+        <section id="chat" aria-label="Conversation with Astrid">
+          <div class="agent">
+            <div id="avatar"></div>
+            <div>
+              <h2>Astrid</h2>
+              <span>Sales agent · Meal delivery</span>
+            </div>
+            <small>Simulated AI</small>
+          </div>
+          <div
+            id="thread"
+            role="log"
+            tabindex="0"
+            aria-label="Conversation history"
+          ></div>
+          <form id="ask">
+            <label for="message" id="label">Ask Astrid</label>
+            <div class="entry">
+              <textarea
+                maxlength="240"
+                id="message"
+                rows="2"
+                required
+                spellcheck="false"
+              ></textarea
+              ><button
+                class="primary"
+                aria-label="Submit request"
+                id="submit"
+              ></button>
+            </div>
+            <div class="hint">
+              <span>Enter to submit · Use fictional details only</span
+              ><button type="button" id="suggest">Use example</button>
+            </div>
+          </form>
+        </section>
+        <section id="desk" aria-label="Sales records" tabindex="-1"></section>
+      </div>
+      <footer>
+        <span
+          >Tech Tupã PIC &nbsp; / &nbsp; Product lead · Hugo Moraes Neto</span
+        ><span>Saved in this browser · No external messages</span>
+      </footer>
+      <div id="error" role="alert" hidden></div>
+      <div id="status" class="sr" role="status"></div>
+    </main>
+    <dialog id="info" aria-labelledby="why">
+      <h2 id="why">How this demo works</h2>
+      <p>
+        Astrid uses a local English parser that simulates the AI provider. Try
+        one to five meal delivery businesses in Canoas or Gravataí. Change the
+        city before you run the sample.
+      </p>
+      <p>
+        Check the scope and choose the saved sample. Qualification rules, CRM
+        updates and draft recovery run here. The company listings, contacts,
+        buyer responses and prices are fictional.
+      </p>
+      <p>
+        No model, live search, messaging service or remote database is
+        connected. The separate Supabase tests run locally. The original PIC
+        uses its own CRM and requires human authorization for outreach.
+      </p>
+      <p>
+        This profile shares its history across tabs. Reset before handing over a
+        shared device. For a separate visit, use a private browser profile.
+      </p>
+      <form method="dialog">
+        <button class="primary">Back to workspace</button>
+      </form>
+    </dialog>
+    <dialog id="confirm" aria-labelledby="resetTitle">
+      <h2 id="resetTitle">Reset this workspace?</h2>
+      <p>
+        This clears demo conversations, outcomes and proposals in this browser
+        profile, including other tabs.
+      </p>
+      <form method="dialog" class="actions">
+        <button value="cancel">Cancel</button
+        ><button class="primary" value="reset">Reset demo</button>
+      </form>
+    </dialog>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
