@@ -1,18 +1,14 @@
-# Tech Tupã PIC · AI Sales Agent
+# Tech Tupã PIC · Astrid AI Sales Agent
 
-[![A draft proposal linked to a sales lead](docs/screenshots/cover.png)](docs/reviewer-guide.md)
+[![Green Table Kitchen’s proposal in the PIC workspace](docs/screenshots/cover.png)](docs/reviewer-guide.md)
 
-A meal supplier advertises weekly kits. Should a salesperson approach it? If the buyer asks for a proposal, which CRM record and terms should the team use?
+Which meal suppliers take preorders? Which account should receive a proposal? Ask Astrid, check the menu evidence and record a fictional buyer’s interest. Request the proposal twice. **P-104 stays linked to L-104**, with one creation event and no delivery.
 
-This English evaluation edition follows **Astrid**, a sales assistant in Tech Tupã’s Commercial Intelligence Platform (PIC). Start with a request, add the missing cities, check two qualifying businesses and one exception, then turn a simulated expression of interest into a draft. The result is **P-104 for lead L-104**. You can reopen it and inspect its history.
+This is an independent English evaluation of the commercial handoff in Tech Tupã’s Commercial Intelligence Platform. The previous PIC proof covered supplier sources and retry behavior. [Hugo Moraes Neto led the product work](docs/authorship.md). The implementation and media were AI-assisted.
 
-**Live demo** · Publication pending. [Run the local edition](http://127.0.0.1:4186/pic-agents/) after starting the server.
+## Try the guided edition
 
-**Video walkthrough** · The companion English recording runs about 80 seconds. Public hosting is pending. [Follow the same steps](docs/reviewer-guide.md) or [recreate the recording](docs/media.md).
-
-## Quick start
-
-Use Node.js 24 and npm. No credentials, database or environment file are needed for the browser edition.
+Use Node 24 and npm. No key or login required.
 
 ~~~sh
 npm ci
@@ -20,37 +16,31 @@ npm run build
 npm start
 ~~~
 
-Open [the local workspace](http://127.0.0.1:4186/pic-agents/). The example text is editable. Submit it, accept or replace the suggested cities, then choose **Qualify saved sample**. Open Green Table Kitchen. Simulate interest and ask for a proposal. Try **Only Canoas** before qualification to see a smaller set.
+Open [the browser edition](http://127.0.0.1:4186/pic-agents/). Submit the two editable suggestions, choose **Qualify saved sample**, open Green Table’s CRM lead, simulate interest and submit the proposal request. Repeat and reload. Use fictional text only.
 
-For local development, edit [src](src), rebuild and refresh. The static server binds to loopback. An optional port can be passed with `npm start -- 4187`. Each origin and browser profile has its own IndexedDB workspace. Tabs in the same profile share records. **Reset demo** clears that workspace. Use fictional input only.
+For the database edition, run **npm run labs** instead of npm start with Docker available. Wait for the [integrated workspace](http://127.0.0.1:4188/pic-agents/). This starts a disposable Supabase Postgres container, PostgREST and the Deno function on loopback. Stop with Ctrl+C. See [database setup](docs/supabase-implementation.md).
 
-## What runs
-
-| Layer | Reviewer experience | Implementation |
+| Evidence | Interpretation | Persistence |
 | --- | --- | --- |
-| Interpretation | A missing location prompts a follow-up. Adjusting cities preserves the limit. | [Structured request, simulated output and strict validation](src/provider.js) |
-| Qualification | Read the evidence behind each decision. | [Synthetic listings and current offer](src/sample.js) and [domain rules](src/domain.js) |
-| Built-in CRM | Check a reused lead, a new one and an unsent email. | [Workspace](src/app.js) and [transactional state](src/store.js) |
-| Commercial proposal | Match a qualified lead and current offer, then recover a draft. | [Domain transitions](src/domain.js) |
-| Supabase exercise | Inspect the same decision boundaries in a separate local database. | [SQL migration](supabase/migrations/20261214000100_sales.sql), [Deno handler](supabase/functions/interpret/index.js) and [database tests](supabase/tests/proof.sql) |
+| Standalone build | Guided parser | IndexedDB per browser profile |
+| Local integrated build | Guided by default | Supabase Postgres |
+| Recorded V2 journey | Live OpenAI GPT-5.4 mini with function calls | Local Supabase Postgres |
+| Restricted cloud check | Guided, paid inference disabled | Supabase Cloud, deployed Edge Function |
 
-The original PIC can use AI-assisted interpretation behind server authorization. This reconstruction uses a bounded English parser, fictional menu evidence and a simulated buyer response. It makes no model, research or delivery calls. The CRM belongs to PIC. No external CRM or ERP is connected. The public-facing app cannot send email, publish proposals, run background jobs or access production data.
+Public hosting and video links await release. The [reviewer guide](docs/reviewer-guide.md) pairs the recording with reproducible steps. The [activity screenshot](docs/screenshots/activity.png) shows actual provider usage.
 
-## Verification
+## Verify the evidence
 
 ~~~sh
 npm run lint
 npm test
-npx playwright install chromium --only-shell
-npm run test:e2e
 npm run test:edge
 npm run test:db
+npx playwright install chromium --only-shell
+npm run test:e2e
+npm audit
 ~~~
 
-The last command requires Docker and runs a disposable Supabase Postgres container. The Edge contract runs under Deno. See [test results](docs/testing.md), [database scope](docs/supabase-implementation.md), [six diagrams and contracts](docs/architecture.md) and the [skills matrix](docs/skills-evidence.md). A validation [workflow](.github/workflows/check.yml) is supplied for future CI.
+With the local guided stack running, run **npm run test:integration** in a second terminal. No standard test calls OpenAI. See [test results](docs/testing.md), [skill matrix](docs/skills-evidence.md), [architecture](docs/architecture.md), [CRM](docs/crm-integration.md), [tools](docs/agent-tools.md), [OpenAI](docs/openai-integration.md), [cost controls](docs/cost-controls.md), [limitations](docs/demo-limitations.md) and [media](docs/media.md).
 
-## Origin and rights
-
-**Hugo Moraes Neto** led product design at Tech Tupã and contributed to the agent workflow. See [authorship and AI assistance](docs/authorship.md) and the [public product portfolio](https://techtupa.com.br/en/projects/). This is a different module of the same private PIC product previously demonstrated through supplier source checks. This edition focuses on the commercial handoff and human review.
-
-[Security and privacy](SECURITY.md) · [Rights and third-party notices](RIGHTS.md)
+[Security](SECURITY.md) · [Rights and notices](RIGHTS.md) · [Tech Tupã portfolio](https://techtupa.com.br/en/projects/)

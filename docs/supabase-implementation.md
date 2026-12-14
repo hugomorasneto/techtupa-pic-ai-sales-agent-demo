@@ -1,22 +1,12 @@
-# Reproduce the database evidence
+# Supabase implementation
 
-Run `npm run test:db` with Docker available. The [runner](../tools/db.js) uses the official Supabase Postgres image tagged 17.11.0.006, no exposed ports, no network, no host mounts and a unique disposable container. Docker may need to pull the image first. The container permits local test connections only within its isolated environment. The script stops its own container on exit. It does not accept a remote database URL.
+Run npm run build and npm run labs. Use Docker with ports 4188, 4191 and 4790 free. The [runner](../tools/labs.js) creates a private Docker network, Supabase PostgreSQL 17 and PostgREST 14 with a temporary authenticator and signing material. Deno runs the actual handler locally. It uses no linked project or Supabase CLI. Stop with Ctrl+C or write stop to work/labs-control. Clear that marker before restart. The local database is disposable. The browser may ask for another reload when an old session has expired.
 
-- [Migration](../supabase/migrations/20261214000100_sales.sql) creates the proof schema and one authenticated RPC. Tables use RLS. Private catalogs have no browser grants. Leads and proposals have select-only policies matching the subject from auth.uid().
-- [Fixtures](../supabase/seed.sql) include an old plan and an unrelated product. A partial unique index permits one current offer per product.
-- [pgTAP](../supabase/tests/proof.sql) changes roles and test subject claims in a transaction. These claims stand in for verified authentication. No login or hosted token verification is tested.
-- A second phase races six independent SQL sessions against a single interested lead. A row lock serializes draft resolution. Composite foreign keys enforce product and owner consistency. The unique visitor, company and offer tuple prevents duplicate inserts. One row remains after reconnecting.
+The [only active migration](../supabase/migrations/20261214060248_astrid.sql) includes synthetic offers and companies. Never deploy the [V1 lab](../supabase/legacy/20261214000100_sales.sql). It was local-only and absent from remote history. The new migration refuses a conflicting schema creation.
 
-The restricted definer function uses an empty search path, qualified objects, explicit execute privileges and subject checks on every mutation. It never accepts visitor identity from the request. Direct writes are denied. Database catalog access stays private. Run the exercise only on synthetic fixtures.
+- **pic_agents** owns sessions, companies, offers, leads, drafts, limits and runs. RLS is enabled with no browser grants. An invoker RPC in public is executable by the service role only. The Edge service enforces the digest and expiry. There is no visitor SQL access.
+- **sorrisync_demo**, **prodforge_demo** and **lead_automation** are empty and private. Add independent grants, access checks, quotas, data, logging, expiry, reset and tests before implementing another demo. Do not assume function secrets are isolated by schema.
+- A new session uses two server-generated UUIDs. The RPC accepts a SHA-256 digest only from the service. After 24 hours reads fail. New sessions remove up to 50 expired sessions and cascading CRM records. Issuance is capped at 30 per minute and 1,000 active rows. Usage stays separate.
+- Session row locks and versions protect saves and resets. The latest request ID permits a direct replay. Older writes are rejected. The draft has one key per visitor and company and a unique reference in that workspace. Composite keys protect product, lead and offer. One active plan is allowed per product.
 
-~~~sql
--- Example calls inside the authenticated test context in proof.sql
-select public.proof_step('qualify','GT');
-select public.proof_step('interest','GT');
-select public.proof_step('draft','GT');
-select public.proof_step('draft','GT');
-~~~
-
-The [Edge handler](../supabase/functions/interpret/index.js) accepts POST with a message and optional previous request. It reinterprets the previous request and returns a bounded scope. Run `npm run test:edge` to test this handler under Deno, including rejection of additional capability fields. It has no service key, remote route or database connection. This is a contract exercise, not a deployed function.
-
-The [Supabase RLS guide](https://supabase.com/docs/guides/database/postgres/row-level-security) and [database function guide](https://supabase.com/docs/guides/database/functions) provide background. Local tests establish the claims in this repository.
+On 14 December 2026 a restricted cloud deployment verified the migration, seven RLS tables, three reserved schemas and a deployed function. A server-only review credential protected requests in addition to an exact origin. The credential was ephemeral. Public access and paid cloud operation are disabled. Hosted checks returned 403 without review access, 409 for a stale write, an unchanged version on replay and exactly one P-104 on L-104 after readback. A second session was empty. The standalone build has no such connection.

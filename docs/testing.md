@@ -1,20 +1,22 @@
-# Local verification report
+# Verification · 14 December 2026
 
-Run from the root after npm ci. Local run on 14 December 2026 using Node 24 and headless Chromium. A fresh synthetic context is created for each browser test. Status describes this review edition only.
+| Check | Observed result |
+| --- | --- |
+| npm run lint, npm run build, npm audit | PASS. ESLint, static build and zero known npm vulnerabilities at check time. |
+| npm test | PASS. 30 Node tests including original sales behavior, A–I variations, strict tools, invalid outputs, timeouts, usage, outages, missing key and access checks. |
+| npm run test:edge | PASS. Deno checks both handlers and runs two V1 interpretation tests. |
+| npm run test:db | PASS. 17 V2 and 14 legacy pgTAP assertions. A six-session budget race admits one reservation. Reset and unknown cost preserve the allowance. The separate V1 draft race yields one stored ID. |
+| npm run test:e2e | PASS. Seven Playwright tests at 1440, 390 and 320 px including keyboard, focus, axe, input escaping, history, reset, two tabs and separate profiles. |
+| npm run test:integration | PASS against npm run labs. The Deno handler, PostgREST and a disposable Supabase database serve the browser. Two tabs compete, one draft persists, a second visitor resets independently and expanded activity passes the targeted axe checks. |
+| Restricted Cloud | PASS. Hosted function, private schemas, access denial, saved P-104, version conflict, replay and independent session. Guided mode only. |
+| Hosted Actions, public site, physical mobile and full screen-reader audit | NOT RUN. Public release remains separate. |
 
-| Status | Command | Purpose and observed result | Scope |
-| --- | --- | --- | --- |
-| PASS | npm run lint | ESLint completed with no errors. | JavaScript sources and tests |
-| PASS | npm run build | Fresh static assets include the app, font and icon notices. | [Build allowlist](../tools/build.js) |
-| PASS | npm test | 13 tests. Scope correction, unsupported locations and actions, malformed responses, capability checks, eligibility, CRM reuse, current offer, draft replay and reset. | [Domain and adapter tests](../tests/sales.test.js) |
-| PASS | npm run test:e2e | 7 tests. Full journey at 1440, 390 and 320 pixels, two stale tabs, separate visitors, keyboard, escaped text, errors, reset, reload and shortcuts. No unexpected requests, console errors or uncaught exceptions on the main path. | [Browser tests](../tests/browser/journey.spec.js) |
-| PASS | npm run test:edge | 2 Deno tests. POST context works and unsupported methods or capabilities are rejected. | [Edge tests](../supabase/functions/interpret/edge.test.js) |
-| PASS | npm run test:db | 14 pgTAP assertions and a six-client race. A second subject cannot read or mutate the first subject’s record. One draft persists after six requests. | [Database tests](../supabase/tests/proof.sql) and [concurrency runner](../tools/db.js) |
-| PASS | npm audit | No known dependency vulnerabilities reported at the time of the local check. | Point-in-time dependency check |
-| NOT RUN | Hosted CI | No remote workflow run has been requested. | [Prepared workflow](../.github/workflows/check.yml) |
-| NOT RUN | Production, paid services, outbound delivery and live inference | Outside the review environment. | No credentials or live customer actions |
-| NOT RUN | Full assistive-technology and physical-device audit | Keyboard interaction, responsive emulation and targeted axe checks were exercised. | No certification of WCAG compliance |
+Browser plugin not available. The project’s Playwright setup uses Chromium. No uncaught application errors or unexpected requests were observed in the standard journey. These checks do not certify WCAG compliance.
 
-The first extended browser run completed its assertions but stalled while stopping a child server. The test harness now starts and closes its own HTTP listener in [global setup](../tests/serve.js). The seven-test rerun finished normally in 15 seconds. No unresolved test failures were observed.
+## Real model evaluation
 
-The UI checks use Playwright directly. The optional Browser plugin was unavailable. They verify the application paths above, not the original product or the accuracy of an AI model. The recorded walkthrough is described in [media production](media.md).
+The initial 16 turns passed 12 automated criteria and failed four. The model guessed the missing cities, selected the wrong evidence for the review case, omitted the missing contact and failed to update the quantity for “a pair”. A further manual finding was confusion between company codes and lead references. A broad geography request also triggered an unnecessary in-sample lookup. The stricter server now guards missing geography, uses the review case and standardizes incomplete evidence. Explicit scope edits can constrain the first tool. Recognized prohibited actions disable tools.
+
+Two live retests passed. One required a question before returning companies. The other combined a pair in Canoas and identification of the incomplete listing, returning two companies and the missing evidence for Harbor Lunch. The six-turn recording subsequently retrieved the scope, account evidence and history, created P-104 and recovered it. This is targeted confirmation. The complete original 16 cases were not rerun. See [the evaluation harness](../tools/evaluate.js) and [usage](cost-controls.md).
+
+Initial engineering failures included a lock privilege mismatch, a blocked local port, guided requests incorrectly asking for AI and variable-size capture frames affecting encoding. Each was corrected and the affected checks passed on repeat. Standard CI uses no paid provider.
