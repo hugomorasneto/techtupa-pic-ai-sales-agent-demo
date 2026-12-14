@@ -9,7 +9,8 @@
 | npm run test:e2e | PASS. Seven Playwright tests at 1440, 390 and 320 px including keyboard, focus, axe, input escaping, history, reset, two tabs and separate profiles. |
 | npm run test:integration | PASS against npm run labs. The Deno handler, PostgREST and a disposable Supabase database serve the browser. Two tabs compete, one draft persists, a second visitor resets independently and expanded activity passes the targeted axe checks. |
 | Restricted Cloud | PASS. Hosted function, private schemas, access denial, saved P-104, version conflict, replay and independent session. Guided mode only. |
-| Hosted Actions, public site, physical mobile and full screen-reader audit | NOT RUN. Public release remains separate. |
+| Hosted CI and release | [Check the status for each revision](https://github.com/hugomorasneto/techtupa-pic-ai-sales-agent-demo/actions/workflows/check.yml). Deployment requires a successful main branch run. |
+| Physical mobile and full screen-reader audit | Not performed. |
 
 Browser plugin not available. The project’s Playwright setup uses Chromium. No uncaught application errors or unexpected requests were observed in the standard journey. These checks do not certify WCAG compliance.
 

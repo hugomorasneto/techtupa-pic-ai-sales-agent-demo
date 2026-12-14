@@ -1,5 +1,7 @@
 # Follow one deal in under two minutes
 
+[Open the guided demo](https://hugomorasneto.github.io/techtupa-pic-ai-sales-agent-demo/) · [Read the technical proof](Tech-Tupa-PIC-Astrid-Technical-Proof-EN-V2.pdf)
+
 The V2 recording uses live AI and local Supabase. The downloadable edition starts in guided mode. Enter each example or edit it. No login is required.
 
 | Video | Try it | Expected result |
