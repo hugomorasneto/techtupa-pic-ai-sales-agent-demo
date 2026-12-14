@@ -163,10 +163,62 @@ test("CORS denies foreign origins before accessing storage", async () => {
   assert.equal((await handler(new Request("https://api.example"))).status, 403);
 });
 test("Cloud blocks a spoofed local Origin without the server capability", async () => {
-  const origin="http://127.0.0.1:4188";
-  const handler=createHandler({origin,restricted:true,gate:"0".repeat(64)},()=>assert.fail());
-  for (const h of [{},{"x-pic-review":"invalid"}]) {
-    const r=await handler(new Request("https://demo.example",{method:"POST",headers:{origin,...h}}));
-    assert.equal(r.status,403);
+  const origin = "http://127.0.0.1:4188";
+  const handler = createHandler(
+    { origin, restricted: true, gate: "0".repeat(64) },
+    () => assert.fail(),
+  );
+  for (const h of [{}, { "x-pic-review": "invalid" }]) {
+    const r = await handler(
+      new Request("https://demo.example", {
+        method: "POST",
+        headers: { origin, ...h },
+      }),
+    );
+    assert.equal(r.status, 403);
   }
+});
+test("duplicate completed between read and reserve never calls the provider", async () => {
+  const origin = "https://demo.example",
+    id = crypto.randomUUID();
+  const state = initial();
+  const body = JSON.stringify({
+    id,
+    revision: 0,
+    live: true,
+    action: { type: "ask", text: suggestion },
+  });
+  const ops = [];
+  const handler = createHandler(
+    {
+      origin,
+      endpoint: "https://storage.example",
+      key: "fixture",
+      purpose: "test",
+    },
+    async (url, options) => {
+      assert.equal(url, "https://storage.example");
+      const op = JSON.parse(options.body).op;
+      ops.push(op);
+      return Response.json(
+        op === "read"
+          ? { state, revision: 0 }
+          : { last: id, state: { ...state, version: 1 } },
+      );
+    },
+  );
+  const r = await handler(
+    new Request("https://demo.example", {
+      method: "POST",
+      headers: {
+        origin,
+        "content-type": "application/json",
+        "content-length": String(body.length),
+        "x-pic-session": "a".repeat(72),
+      },
+      body,
+    }),
+  );
+  assert.equal((await r.json()).state.version, 1);
+  assert.deepEqual(ops, ["read", "reserve"]);
 });

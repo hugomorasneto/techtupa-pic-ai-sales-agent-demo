@@ -22,13 +22,22 @@ export const preview = createServer(async (req, res) => {
       req.method !== "GET"
     )
       throw Error();
-    const data = await readFile("dist/" + name);
+    let data = await readFile("dist/" + name);
+    const local = req.socket.localPort === 4188;
+    if (local && name === "index.html")
+      data = Buffer.from(
+        data
+          .toString()
+          .replace(
+            "connect-src 'self'",
+            "connect-src 'self' http://127.0.0.1:4191",
+          ),
+      );
     res.writeHead(200, {
       "Content-Type": types[name.split(".")[1]],
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
-      "Content-Security-Policy":
-        "default-src 'self'; connect-src 'self' http://127.0.0.1:4191; frame-ancestors 'none'; form-action 'none'; object-src 'none'; base-uri 'none'",
+      "Content-Security-Policy": `default-src 'self'; connect-src 'self'${local ? " http://127.0.0.1:4191" : ""}; frame-ancestors 'none'; form-action 'none'; object-src 'none'; base-uri 'none'`,
     });
     res.end(data);
   } catch {

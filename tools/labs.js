@@ -1,7 +1,7 @@
 // Disposable local stack only. No CLI profile, Cloud URL or remote database input.
 import { execFileSync, spawn } from "node:child_process";
 import { randomUUID, randomBytes, createHmac } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { setTimeout as wait } from "node:timers/promises";
 import { preview } from "./http.js";
 const name = "astrid-" + randomUUID().slice(0, 12);
@@ -53,6 +53,7 @@ if (supervised) {
   if (!/^sk-[\w-]{24,}$/.test(key))
     throw Error("Missing supervised credential");
 }
+mkdirSync("work/v2", { recursive: true });
 const marker = "work/labs-control";
 const mode = () =>
   existsSync(marker) ? readFileSync(marker, "utf8").trim() : "guided";

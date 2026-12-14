@@ -73,7 +73,7 @@ if (process.argv.includes("--recheck")) {
   process.exit(0);
 }
 let a = await run(await send(), suggestion, "Ask for location", (_, t) =>
-  /cit|where|location|area/i.test(t),
+  /cities|where|location|area/i.test(t),
 );
 a = await run(
   a,

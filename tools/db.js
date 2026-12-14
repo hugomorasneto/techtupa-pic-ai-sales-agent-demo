@@ -89,6 +89,22 @@ try {
   );
   assert.equal(sql("select sum(amount) from pic_agents.runs"), "75000");
   console.log("PASS · one reservation across six visitors at the global cap");
+  sql(
+    service +
+      "select public.pic_astrid('reset',visitor,jsonb_build_object('id',gen_random_uuid(),'revision',0,'state',jsonb_build_object('version',1))) from pic_agents.runs;",
+  );
+  assert.equal(sql("select sum(amount) from pic_agents.runs"), "75000");
+  sql(
+    service +
+      "select public.pic_astrid('settle',visitor,jsonb_build_object('id',id,'cost',null)) from pic_agents.runs;",
+  );
+  assert.equal(
+    sql("select sum(amount) from pic_agents.runs where status='uncertain'"),
+    "75000",
+  );
+  console.log(
+    "PASS · reset preserves reservations and unknown cost stays charged",
+  );
   file("legacy/20261214000100_sales.sql");
   file("legacy/seed.sql");
   const report = file("legacy/proof.sql");

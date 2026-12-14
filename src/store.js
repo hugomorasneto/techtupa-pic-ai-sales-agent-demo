@@ -30,10 +30,20 @@ export async function transaction(version, action) {
             {
               mode: "GUIDED_DEMO",
               events: [
-                { label: result.thread.at(-1)?.text ?? "Workspace updated" },
+                {
+                  label:
+                    {
+                      lead: "CRM lead retrieved",
+                      results: "Results reopened",
+                      draft: "Existing draft recovered",
+                      reset: "Workspace reset",
+                    }[action.type] ??
+                    result.thread.at(-1)?.text ??
+                    "Workspace updated",
+                },
               ],
             },
-          ];
+          ].slice(-12);
           table.put(result, "active");
         }
       } catch (e) {

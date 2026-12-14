@@ -122,7 +122,11 @@ export function createHandler(config, transport = fetch) {
       let next;
       if (live) {
         if (!enabled) throw Error("disabled");
-        await rpc("reserve", { id, revision, purpose });
+        const reservation = await rpc("reserve", { id, revision, purpose });
+        // A concurrent duplicate can finish after the read and before the reservation.
+        if (reservation.last === id)
+          return send({ session, state: reservation.state, enabled });
+        if (Object.keys(reservation).length !== 0) throw Error("disabled");
         try {
           next = await respond(ctx, action.text, key, model, transport);
         } catch {

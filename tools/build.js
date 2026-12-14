@@ -17,6 +17,16 @@ for (const f of [
       : "src/") + f,
     "dist/" + f,
   );
+if (process.env.PIC_EDGE_PROXY === "1") {
+  const f = "dist/index.html";
+  writeFileSync(
+    f,
+    readFileSync(f, "utf8").replace(
+      "<head>",
+      '<head><meta name="pic-edge" content="/api/astrid">',
+    ),
+  );
+}
 const icons = {};
 for (const key of "orbit rotate-ccw circle-help map-pin arrow-up arrow-right building-2 check circle-check file-text users arrow-left history clipboard-list mail shield-check search messages-square list-filter x triangle-alert database pencil-line corner-down-left link-2".split(
   " ",

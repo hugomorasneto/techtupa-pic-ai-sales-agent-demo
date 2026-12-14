@@ -8,6 +8,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -16,3 +18,15 @@ jobs:
       - run: npm run lint && npm run build && npm test
       - run: npm run test:edge && npm run test:db
       - run: npm run test:e2e
+      - run: npm audit --audit-level=high
+      - name: Integrated guided workflow
+        run: |
+          mkdir -p work/v2
+          node tools/labs.js &
+          server=$!
+          trap 'echo stop > work/labs-control && wait "$server"' EXIT
+          for i in {1..90}; do
+            curl -fsS http://127.0.0.1:4188/pic-agents/ > /dev/null && break
+            sleep 1
+          done
+          npm run test:integration
