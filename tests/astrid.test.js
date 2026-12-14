@@ -222,3 +222,26 @@ test("duplicate completed between read and reserve never calls the provider", as
   assert.equal((await r.json()).state.version, 1);
   assert.deepEqual(ops, ["read", "reserve"]);
 });
+test("each tool returns data from the same synthetic visitor and rejects the wrong company", () => {
+  const c = ctx();
+  const gt = { company: "GT" };
+  const matches = useTool(c, "search_saved_opportunities", {
+    cities: ["Canoas", "Gravataí"],
+    count: 3,
+    weekly: true,
+  });
+  assert.equal(matches.filter((x) => x.qualified).length, 2);
+  assert.equal(useTool(c, "get_qualification_evidence", gt).lead, "L-104");
+  assert.equal(useTool(c, "get_crm_lead", gt).account, "A-104");
+  assert.equal(useTool(c, "get_commercial_history", gt).lead, "L-104");
+  assert.match(useTool(c, "prepare_contact_draft", gt).draft, /Green Table/);
+  assert.equal(useTool(c, "get_available_offers", {}).id, "plan-1");
+  c.state = handle(c.state, { type: "interest", id: "GT" });
+  c.original = "GT";
+  c.allowDraft = true;
+  assert(useTool(c, "prepare_proposal_draft", { company: "FR" }).error);
+  const first = useTool(c, "prepare_proposal_draft", gt);
+  assert.equal(first.ref, "P-104");
+  assert.deepEqual(useTool(c, "get_proposal_draft", gt), first);
+  assert.equal(new Set(c.events.map((e) => e.name)).size, 8);
+});

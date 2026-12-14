@@ -157,4 +157,3 @@ begin
 end $$;
 revoke all on function public.pic_astrid(text,text,jsonb) from public,anon,authenticated;
 grant execute on function public.pic_astrid(text,text,jsonb) to service_role;
-

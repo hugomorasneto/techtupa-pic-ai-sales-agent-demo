@@ -3,7 +3,7 @@
 | Check | Observed result |
 | --- | --- |
 | npm run lint, npm run build, npm audit | PASS. ESLint, static build and zero known npm vulnerabilities at check time. |
-| npm test | PASS. 30 Node tests including original sales behavior, A–I variations, strict tools, invalid outputs, timeouts, usage, outages, missing key and access checks. |
+| npm test | PASS. 31 Node tests including original sales behavior, A–I variations, strict tools, invalid outputs, timeouts, usage, outages, missing key and access checks. |
 | npm run test:edge | PASS. Deno checks both handlers and runs two V1 interpretation tests. |
 | npm run test:db | PASS. 17 V2 and 14 legacy pgTAP assertions. A six-session budget race admits one reservation. Reset and unknown cost preserve the allowance. The separate V1 draft race yields one stored ID. |
 | npm run test:e2e | PASS. Seven Playwright tests at 1440, 390 and 320 px including keyboard, focus, axe, input escaping, history, reset, two tabs and separate profiles. |

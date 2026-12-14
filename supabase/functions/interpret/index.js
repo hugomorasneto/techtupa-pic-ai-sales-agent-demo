@@ -22,4 +22,3 @@ export async function handler(req) {
   }
 }
 if (import.meta.main) Deno.serve(handler);
-
