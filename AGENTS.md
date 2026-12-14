@@ -54,3 +54,12 @@ Keep V1 intact. Use a separate versioned artifact folder. Keep private operation
 Report milestones every ten percent with evidence, current work and blockers. Continue independent work.
 ## 27. Closure
 Record tests passed, failed and not run, commit, integration and release separately. Provide links, costs, pending approvals and safe recovery steps.
+
+## 28. Public operation
+Keep the original product strictly separate. Keep V1 and V2 releases and media intact. Only publish synthetic, attributed evidence. Update diagrams, English instructions, screenshots, both recordings and measurements when the demonstrated behavior changes. Never rewrite author metadata.
+## 29. Public spending
+Keep a dedicated backend key and pinned model. Never reuse supervised credentials. Confirm provider enforcement and written spend approval before enabling public traffic. Start off, test a scoped pilot and enable only after reconciliation. Enforce USD 0.50 daily and USD 3 monthly, 12 per visitor and 30 per network in 24 hours, three seconds between requests, one active per session and three globally. Reserve USD 0.075 before calling. Keep uncertain usage. No reset refunds.
+## 30. Public boundary
+Keep hosted session capabilities out of shared persistent storage, logs and URLs. Require server issuance, 24-hour expiry, keyed network tags and valid gateway context for paid calls. Cap messages at 240 characters, calls at five, output at 400 tokens per call and tools at four. Validate tool arguments, active lead and human interest. Only label confirmed provider turns Live AI. Preserve a free guided path and never put pilot controls in Pages.
+## 31. Release gate
+Review the diff and scan history, bundles and media. Run the offline suite, SQL races, browser recovery and isolation checks. Verify the migration plan and recovery checkpoint before deployment. Check Actions, public assets, desktop and mobile, model receipts and duplicate prevention. Recheck rates, permissions, retention and advisories on maintenance. Switch off paid access on uncertain boundaries. Keep audit records private.

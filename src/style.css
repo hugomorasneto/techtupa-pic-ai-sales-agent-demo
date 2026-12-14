@@ -710,12 +710,24 @@ summary:focus-visible {
 [hidden] {
   display: none !important;
 }
-#fallback {
-  background: #362564;
-  position: fixed;
-  bottom: 120px;
-  left: 10%;
+#notice {
+  padding: 8px 16px;
+  color: #fee4ac;
+  font-size: 13px;
+  line-height: 1.4;
 }
+#fallback {
+  margin-top: 8px;
+  background: #362564;
+}
+#activity[open] {
+  max-height: 40%;
+  overflow: auto;
+}
+#thread {
+  min-height: 95px;
+}
+
 #submit:disabled {
   opacity: 0.65;
   cursor: progress;
@@ -730,4 +742,9 @@ summary:focus-visible {
   .flag {
     white-space: normal;
   }
+}
+
+#error a {
+  color: inherit;
+  text-decoration: underline;
 }

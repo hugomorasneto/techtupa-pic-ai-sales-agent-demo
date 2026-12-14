@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <meta name="referrer" content="no-referrer" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="color-scheme" content="dark" />
@@ -59,6 +60,7 @@
               <div id="metrics"></div>
             </details>
           </details>
+          <div id="notice" hidden role="status"></div>
           <form id="ask">
             <label for="message" id="label">Ask Astrid</label>
             <div class="entry">
@@ -75,6 +77,9 @@
                 id="submit"
               ></button>
             </div>
+            <button type="button" id="fallback" hidden>
+              Continue in guided mode
+            </button>
             <div class="hint">
               <span>Enter to submit · Use fictional details only</span
               ><button type="button" id="suggest">Use example</button>
@@ -88,16 +93,16 @@
           >Tech Tupã PIC &nbsp; / &nbsp; Product lead · Hugo Moraes Neto</span
         ><span id="persistence">Drafts only · No external messages</span>
       </footer>
-      <button id="fallback" hidden>Continue in guided mode</button>
+
       <div id="error" role="alert" hidden></div>
       <div id="status" class="sr" role="status"></div>
     </main>
     <dialog id="info" aria-labelledby="why">
       <h2 id="why">How this demo works</h2>
       <p>
-        Use fictional input only. The guided demo uses a local parser. In the
-        supervised AI edition, your request and short context go to OpenAI. A
-        Live AI label appears after a model response.
+        Use fictional input only. Guided mode uses rules. When OpenAI is ready,
+        your request and recent context go to OpenAI. A Live AI label appears
+        after a model response.
       </p>
       <p>
         Try “Why did Green Table Kitchen qualify?” or “Show me its commercial
@@ -105,8 +110,8 @@
         messages can be sent.
       </p>
       <p>
-        This profile shares its history across tabs. Reset before handing over a
-        shared device. For a separate visit, use a private browser profile.
+        The cloud workspace expires after 24 hours. Reload this tab to recover
+        it. Reset before sharing your device. Usage limits survive reset.
       </p>
       <form method="dialog">
         <button class="primary">Back to workspace</button>
@@ -115,8 +120,8 @@
     <dialog id="confirm" aria-labelledby="resetTitle">
       <h2 id="resetTitle">Reset this workspace?</h2>
       <p>
-        This clears demo conversations, outcomes and proposals in this browser
-        profile, including other tabs.
+        This clears the conversation, outcomes and proposals in this workspace.
+        Usage limits stay in place.
       </p>
       <form method="dialog" class="actions">
         <button value="cancel">Cancel</button

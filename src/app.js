@@ -1,4 +1,4 @@
-import { storage, useGuided } from "./connection.js";
+import { hosted, storage, useGuided } from "./connection.js";
 import icons from "./icons.js";
 import { sample } from "./sample.js";
 import { qualifies, question } from "./domain.js";
@@ -148,6 +148,11 @@ function render(s) {
       ? "Live AI"
       : "OpenAI ready"
     : "Guided demo";
+  $("notice").hidden = !hosted || s.enabled;
+  $("notice").textContent =
+    storage === "This browser"
+      ? "Cloud unavailable. Guided demo is stored in this browser."
+      : "Live AI is unavailable. Continue the full workflow in guided mode.";
   $("persistence").textContent = storage + " · No external messages";
   $("recent").textContent =
     last?.events.at(-1)?.label || (last ? "Request completed" : storage);
@@ -166,9 +171,11 @@ function render(s) {
         "<div>" +
         esc(
           [
-            r.id,
-            r.model || r.mode,
-            ...r.events.map((e) => e.name),
+            r.mode.replaceAll("_", " "),
+            r.model,
+            ...r.events.map((e) =>
+              [e.name, e.status].filter(Boolean).join(" "),
+            ),
             r.ms != null ? r.ms + " ms" : null,
             r.usage ? r.usage.input + " in / " + r.usage.output + " out" : null,
             storage,
@@ -223,6 +230,7 @@ async function run(action) {
   $("mode").textContent = "Working…";
   $("status").textContent = "Working on your request…";
   error("");
+  $("fallback").hidden = true;
   try {
     const s = await transaction(state.version, action);
     render(s);
@@ -243,7 +251,15 @@ async function run(action) {
       $("message").value = text;
     }
     $("mode").textContent = state.enabled ? "OpenAI ready" : "Guided demo";
-    if (e.message.includes("guided mode")) $("fallback").hidden = false;
+    if (
+      e.message.includes("guided mode") ||
+      (hosted && state.enabled && e.message.includes("unavailable"))
+    ) {
+      useGuided();
+      state.enabled = false;
+      $("mode").textContent = "Guided demo";
+      $("fallback").hidden = false;
+    }
     error(e.message);
   } finally {
     busy = false;
@@ -264,7 +280,7 @@ $("desk").onclick = (e) => {
   const b = e.target.closest("button");
   if (!b) return;
   if (b.dataset.action === "focus")
-    return run({ type: "ask", text: state.suggestion });
+    return run({ type: "ask", text: $("message").value });
   run({ type: b.dataset.action, id: b.dataset.id });
 };
 $("suggest").onclick = () => {
@@ -289,7 +305,15 @@ $("reset").insertAdjacentHTML("afterbegin", icon("rotate-ccw"));
 $("help").insertAdjacentHTML("afterbegin", icon("circle-help"));
 transaction()
   .then(render)
-  .catch((e) => error(e.message));
+  .catch((e) => {
+    error(e.message);
+    if (hosted) {
+      const link = document.createElement("a");
+      link.href = "?guided=1";
+      link.textContent = " Open a separate guided demo";
+      $("error").append(link);
+    }
+  });
 
 $("fallback").onclick = () => {
   useGuided();
@@ -297,6 +321,7 @@ $("fallback").onclick = () => {
   $("mode").textContent = "Guided demo";
   $("fallback").hidden = true;
   error("");
+  render(state);
   $("message").focus();
 };
 $("message").oninput = () => error("");

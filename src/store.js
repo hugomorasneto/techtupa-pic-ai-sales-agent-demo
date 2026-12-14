@@ -1,15 +1,25 @@
 import { initial, handle } from "./domain.js";
-import { integrated, remote } from "./connection.js";
-const db =
-  !integrated &&
-  new Promise((resolve, reject) => {
+import { hosted, integrated, remote, offline } from "./connection.js";
+let db;
+function open() {
+  return new Promise((resolve, reject) => {
     const req = indexedDB.open("pic-proof-v2", 1);
     req.onupgradeneeded = () => req.result.createObjectStore("workspace");
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
+}
 export async function transaction(version, action) {
-  if (integrated) return remote(version, action);
+  if (integrated) {
+    try {
+      return await remote(version, action);
+    } catch (e) {
+      if (!hosted || action || history.state?.workspace) throw e;
+      if (e.message.includes("expired")) return remote();
+      offline();
+    }
+  }
+  db ??= open();
   const conn = await db;
   return new Promise((resolve, reject) => {
     const tx = conn.transaction("workspace", action ? "readwrite" : "readonly");

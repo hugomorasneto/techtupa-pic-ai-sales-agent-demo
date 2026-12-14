@@ -17,7 +17,16 @@ for (const f of [
       : "src/") + f,
     "dist/" + f,
   );
-if (process.env.PIC_EDGE_PROXY === "1") {
+if (process.argv.includes("--pages")) {
+  const f = "dist/index.html",
+    edge = "https://wevftopovzezgcgtbvse.supabase.co/functions/v1/astrid";
+  writeFileSync(
+    f,
+    readFileSync(f, "utf8")
+      .replace("<head>", '<head><meta name="pic-edge" content="' + edge + '">')
+      .replace("connect-src 'self'", "connect-src " + edge),
+  );
+} else if (process.env.PIC_EDGE_PROXY === "1") {
   const f = "dist/index.html";
   writeFileSync(
     f,
