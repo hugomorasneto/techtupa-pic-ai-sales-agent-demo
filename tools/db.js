@@ -61,6 +61,10 @@ try {
   const v2 = file("tests/astrid.sql");
   console.log(v2);
   assert(!v2.includes("not ok") && v2.match(/^ok /gm)?.length === 17);
+  file("migrations/20261214072355_astrid_public.sql");
+  const gate = file("tests/public.sql");
+  console.log(gate);
+  assert(!gate.includes("not ok") && gate.match(/^ok /gm)?.length === 24);
   const service = "set role service_role;";
   sql(
     "update pic_agents.limits set enabled=true,total=75000;" +
@@ -105,6 +109,24 @@ try {
   console.log(
     "PASS · reset preserves reservations and unknown cost stays charged",
   );
+  sql(
+    "update pic_agents.public_policy set audience='public',daily=75000;update pic_agents.sessions set browser_id=visitor;",
+  );
+  const attempts = await Promise.allSettled(
+    Array.from({ length: 6 }, (_, i) =>
+      promisify(execFile)("docker", [
+        ...args,
+        "-c",
+        service +
+          "select public.pic_astrid('public_reserve',visitor,jsonb_build_object('id',gen_random_uuid(),'revision',revision,'network',visitor,'cohort',visitor)) from pic_agents.sessions where visitor=repeat('" +
+          (i + 1) +
+          "',64);",
+      ]),
+    ),
+  );
+  assert.equal(attempts.filter((r) => r.status === "fulfilled").length, 1);
+  assert.equal(sql("select sum(amount) from pic_agents.public_runs"), "75000");
+  console.log("PASS · public budget admits one of six concurrent reservations");
   file("legacy/20261214000100_sales.sql");
   file("legacy/seed.sql");
   const report = file("legacy/proof.sql");

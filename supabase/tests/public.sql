@@ -1,0 +1,46 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select no_plan();
+select is((select count(*)::int from pg_class where relnamespace='pic_agents'::regnamespace and relkind='r' and relrowsecurity),9,'RLS all nine');
+select ok(not has_function_privilege(r,'public.pic_astrid(text,text,jsonb)','EXECUTE'),r||' cannot invoke') from unnest(array['anon','authenticated']) r;
+select ok(not has_table_privilege('service_role','pic_agents.public_policy','update'),'no public policy edit');
+create function pg_temp.turn(kind text, i int default 1, rid uuid default gen_random_uuid()) returns jsonb
+language sql as $$
+select public.pic_astrid(kind,md5(i::text)||md5(i::text),jsonb_build_object('network',repeat('d',64),'browser',repeat('b',64),'cohort',repeat('e',64),'revision',0,'id',rid,'state','{"version":1}'::jsonb))
+$$;
+select is(pg_temp.turn('public_start')->>'available','false','off by default');
+select throws_ok($q$select pg_temp.turn('public_reserve')$q$,'P0001','limit','no spend');
+update pic_agents.public_policy set audience='pilot',pilot_sessions=array[md5('1')||md5('1')];
+select is(pg_temp.turn('public_start',2)->>'available','false','outside pilot');
+select is(pg_temp.turn('public_read')->>'available','true','admitted pilot');
+select lives_ok($q$select pg_temp.turn('public_reserve')$q$,'first reservation');
+select throws_ok($q$select pg_temp.turn('public_reserve')$q$,'P0001','cooldown','cooldown');
+update pic_agents.public_runs set created_at=now()-interval '5 seconds';
+select throws_ok($q$select pg_temp.turn('public_reserve')$q$,'P0001','limit','one in flight');
+select throws_ok($q$select pg_temp.turn('reset')$q$,'P0001','stale','no reset during generation');
+select pg_temp.turn('public_settle',1,id) from pic_agents.public_runs;
+select is((select amount from pic_agents.public_runs),75000,'uncertain holds full amount');
+select throws_ok($q$select pg_temp.turn('public_reserve',1,id) from pic_agents.public_runs$q$,'P0001','stale','lost reply retry blocked');
+select pg_temp.turn('reset',1,id) from pic_agents.public_runs;
+select is((select pg_temp.turn('public_reserve',1,id)->>'last' from pic_agents.public_runs),(select id::text from pic_agents.public_runs),'late replay after save');
+select is((select sum(amount) from pic_agents.public_runs),75000::bigint,'reset preserves usage');
+update pic_agents.public_policy set audience='public',daily=149999;
+select is(pg_temp.turn('public_read',2)->>'available','false','daily');
+update pic_agents.public_policy set daily=500000,monthly=149999;
+select is(pg_temp.turn('public_read',2)->>'available','false','monthly');
+update pic_agents.public_policy set monthly=3000000;
+insert into pic_agents.public_runs(id,browser_id,amount,status) select gen_random_uuid(),repeat('b',64),1000,'settled' from generate_series(1,11);
+select is(pg_temp.turn('public_read',2)->>'available','false','new session does not reset visitor');
+update pic_agents.public_runs set browser_id=null,network=repeat('d',64);
+insert into pic_agents.public_runs(id,network,amount,status) select gen_random_uuid(),repeat('d',64),1000,'settled' from generate_series(1,18);
+select is(pg_temp.turn('public_read',2)->>'available','false','network 30');
+update pic_agents.public_runs set created_at=now()-interval '26 hours';
+select is(pg_temp.turn('public_read',2)->>'available','true','rolling expiry');
+select pg_temp.turn('public_start',3);
+select is((select count(*) from pic_agents.public_runs where workspace is not null),0::bigint,'purge pseudonyms');
+insert into pic_agents.public_runs(id) select gen_random_uuid() from generate_series(1,3);
+select throws_ok($q$select pg_temp.turn('public_reserve',2)$q$,'P0001','limit','three concurrent');
+update pic_agents.sessions set expires=now();
+select throws_ok($q$select pg_temp.turn('public_read')$q$,'P0001','expired','expired session');
+select * from finish();
+rollback;

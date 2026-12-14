@@ -1,3 +1,4 @@
+import { identity, refusal } from "./public.js";
 import { handle, initial } from "../_shared/domain.js";
 import { respond, cost, modelId } from "./agent.js";
 
@@ -9,6 +10,7 @@ const digest = async (token) =>
     (b) => b.toString(16).padStart(2, "0"),
   ).join("");
 const errors = {
+  cooldown: "Please wait three seconds before asking again.",
   expired: "Your session expired. Reload to start a new workspace.",
   stale:
     "Another tab changed this workspace. Review the latest record and try again.",
@@ -19,12 +21,13 @@ const errors = {
 };
 export function createHandler(config, transport = fetch) {
   const { origin, endpoint, service, key, model = modelId, purpose } = config;
-  const enabled = Boolean(key && ["test", "record"].includes(purpose));
+  const publicMode = purpose === "public";
   return async (req) => {
     const start = performance.now();
     const headers = {
       "Access-Control-Allow-Origin": origin,
-      "Access-Control-Allow-Headers": "content-type,x-pic-session",
+      "Access-Control-Allow-Headers":
+        "content-type,x-pic-session,x-pic-visitor",
       "Access-Control-Allow-Methods": "POST, OPTIONS",
       "Cache-Control": "no-store",
       Vary: "Origin",
@@ -58,6 +61,10 @@ export function createHandler(config, transport = fetch) {
       if (!/^[a-f0-9-]{72}$/.test(session))
         return send({ error: errors.expired }, 401);
       const v = await digest(session);
+      const { ticket, tags } = publicMode
+        ? await identity(req, config.salt)
+        : {};
+      const deadline = AbortSignal.timeout(35000);
       async function rpc(op, p = {}) {
         const res = await transport(endpoint, {
           method: "POST",
@@ -66,7 +73,14 @@ export function createHandler(config, transport = fetch) {
             Authorization: "Bearer " + service,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ op, v, p }),
+          body: JSON.stringify({
+            op:
+              publicMode && ["read", "start", "reserve", "settle"].includes(op)
+                ? "public_" + op
+                : op,
+            v,
+            p: { ...tags, ...p },
+          }),
           redirect: "error",
           signal: AbortSignal.timeout(7000),
         });
@@ -78,10 +92,16 @@ export function createHandler(config, transport = fetch) {
         return result;
       }
       const snap = await rpc(token ? "read" : "start");
+      const enabled = Boolean(
+        key &&
+        (publicMode
+          ? tags && snap.available
+          : ["test", "record"].includes(purpose)),
+      );
       const state = snap.state ?? initial();
       const { action, id, revision } = data;
       if (!action || (id === snap.last && id))
-        return send({ session, state, enabled });
+        return send({ session, ticket, state, enabled });
       if (revision !== snap.revision) throw Error("stale");
       if (
         !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(id) ||
@@ -114,12 +134,24 @@ export function createHandler(config, transport = fetch) {
         return send({ error: "Choose a qualified lead." }, 400);
       const ctx = {
         state,
+        publicMode,
+        signal: deadline,
         offers: snap.offers ?? [],
         events: [],
         usage: { input: 0, output: 0 },
       };
       const live = action.type === "ask" && data.live === true;
       let next;
+      if (publicMode && action.type === "ask") {
+        const denial = refusal(action.text, state);
+        if (denial) return send({ error: denial, blocked: true }, 422);
+      }
+      if (
+        publicMode &&
+        action.type === "interest" &&
+        (state.selected !== action.id || state.view !== "lead")
+      )
+        return send({ error: "Open the matching lead first." }, 400);
       if (live) {
         if (!enabled) throw Error("disabled");
         const reservation = await rpc("reserve", { id, revision, purpose });
@@ -140,6 +172,7 @@ export function createHandler(config, transport = fetch) {
         } finally {
           await rpc("settle", {
             id,
+            ms: Math.round(performance.now() - start),
             cost: ctx.uncertain ? null : cost(ctx.usage),
             usage: { ...ctx.usage, model: ctx.model },
             events: ctx.events,
@@ -160,7 +193,7 @@ export function createHandler(config, transport = fetch) {
           interest: "Simulated interest recorded",
           reset: "Workspace reset",
         }[action.type];
-        ctx.events.push({ label });
+        ctx.events.push({ label, status: "validated" });
       }
       const run = {
         id: id.slice(0, 8),
@@ -180,7 +213,7 @@ export function createHandler(config, transport = fetch) {
         revision,
         state: next,
       });
-      return send({ session, state: result.state, enabled });
+      return send({ session, ticket, state: result.state, enabled });
     } catch (e) {
       const name = e.message;
       return send(
@@ -189,7 +222,13 @@ export function createHandler(config, transport = fetch) {
             ? errors[name]
             : "The workspace is unavailable. Reload to check the saved record.",
         },
-        name === "expired" ? 401 : name === "stale" ? 409 : 503,
+        name === "cooldown"
+          ? 429
+          : name === "expired"
+            ? 401
+            : name === "stale"
+              ? 409
+              : 503,
       );
     }
   };
@@ -197,16 +236,24 @@ export function createHandler(config, transport = fetch) {
 if (import.meta.main) {
   const env = (k) => Deno.env.get(k);
   const local = env("PIC_LOCAL") === "1";
+  const hosted =
+    !local &&
+    env("PIC_ASTRID_PUBLIC_ORIGIN") === "https://hugomorasneto.github.io";
   const handler = createHandler({
-    restricted: !local,
+    restricted: !local && !hosted,
+    salt: hosted ? env("PIC_ASTRID_NETWORK_SECRET") : undefined,
     gate: env("PIC_REVIEW_SHA256"),
-    origin: env("PIC_ORIGIN"),
+    origin: hosted ? env("PIC_ASTRID_PUBLIC_ORIGIN") : env("PIC_ORIGIN"),
     endpoint:
       env("SUPABASE_URL") + (local ? "" : "/rest/v1") + "/rpc/pic_astrid",
     service: env("SUPABASE_SERVICE_ROLE_KEY"),
-    key: local ? env("PIC_AGENTS_OPENAI_API_KEY") : undefined,
-    model: env("PIC_MODEL") || modelId,
-    purpose: local ? env("PIC_PURPOSE") : undefined,
+    key: hosted
+      ? env("PIC_ASTRID_PUBLIC_OPENAI_API_KEY")
+      : local
+        ? env("PIC_AGENTS_OPENAI_API_KEY")
+        : undefined,
+    model: hosted ? modelId + "-2026-03-17" : env("PIC_MODEL") || modelId,
+    purpose: hosted ? "public" : local ? env("PIC_PURPOSE") : undefined,
   });
   if (local) Deno.serve({ hostname: "127.0.0.1", port: 4191 }, handler);
   else Deno.serve(handler);

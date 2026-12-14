@@ -157,6 +157,12 @@ try {
     "alter role authenticator password '" + pass + "';",
   );
   sql(readFileSync("supabase/migrations/20261214060248_astrid.sql", "utf8"));
+  sql(
+    readFileSync(
+      "supabase/migrations/20261214072355_astrid_public.sql",
+      "utf8",
+    ),
+  );
   docker([
     "run",
     "-d",
