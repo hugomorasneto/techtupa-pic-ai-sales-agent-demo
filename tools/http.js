@@ -28,7 +28,7 @@ export const preview = createServer(async (req, res) => {
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy":
-        "default-src 'self'; connect-src 'none'; frame-ancestors 'none'; form-action 'none'; object-src 'none'; base-uri 'none'",
+        "default-src 'self'; connect-src 'self' http://127.0.0.1:4191; frame-ancestors 'none'; form-action 'none'; object-src 'none'; base-uri 'none'",
     });
     res.end(data);
   } catch {

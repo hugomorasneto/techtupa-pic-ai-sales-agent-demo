@@ -1,0 +1,4 @@
+project_id = "pic-agents-labs"
+[functions.astrid]
+verify_jwt = false
+entrypoint = "./functions/astrid/index.js"

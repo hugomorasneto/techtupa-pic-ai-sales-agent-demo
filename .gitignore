@@ -1,6 +1,8 @@
 node_modules/
 dist/
 .env*
+!.env.example
+supabase/.branches/
 *.log
 test-results/
 playwright-report/

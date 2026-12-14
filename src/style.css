@@ -662,3 +662,72 @@ dialog p {
 #thread {
   mask-image: linear-gradient(transparent, #000 16px);
 }
+#activity {
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--lav);
+  padding: 0 20px;
+  background: #121d31;
+  max-height: 41%;
+  overflow: auto;
+  min-height: 41px;
+  flex-shrink: 0;
+}
+summary {
+  cursor: pointer;
+  line-height: 40px;
+  font-weight: 650;
+}
+summary:focus-visible {
+  outline-offset: -2px;
+}
+#recent {
+  display: inline-block;
+  max-width: 56%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  color: #ccd8ed;
+  margin-left: 10px;
+  font-weight: 450;
+}
+#events,
+#metrics {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #dce6f7;
+  overflow-wrap: anywhere;
+}
+#events div,
+#metrics div {
+  padding: 3px 0 6px;
+}
+#events div:before {
+  content: "✓ ";
+  color: #62e3b4;
+}
+[hidden] {
+  display: none !important;
+}
+#fallback {
+  background: #362564;
+  position: fixed;
+  bottom: 120px;
+  left: 10%;
+}
+#submit:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+@media (max-width: 440px) {
+  #activity {
+    padding: 0 10px;
+  }
+  #recent {
+    max-width: 45%;
+  }
+  .flag {
+    white-space: normal;
+  }
+}

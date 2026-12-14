@@ -1,3 +1,4 @@
+import { storage, useGuided } from "./connection.js";
 import icons from "./icons.js";
 import { sample } from "./sample.js";
 import { qualifies, question } from "./domain.js";
@@ -140,6 +141,44 @@ function draft(s, c, l) {
 }
 function render(s) {
   state = s;
+  const last = s.activity?.at(-1);
+  const runs = s.activity?.slice(-3).reverse() ?? [];
+  $("mode").textContent = s.enabled
+    ? s.activity?.some((r) => r.mode === "LIVE_AI")
+      ? "Live AI"
+      : "OpenAI ready"
+    : "Guided demo";
+  $("persistence").textContent = storage + " · No external messages";
+  $("recent").textContent =
+    last?.events.at(-1)?.label || (last ? "Request completed" : storage);
+  $("events").innerHTML =
+    runs
+      .map(
+        (r) =>
+          "<div>" +
+          esc(r.events.map((e) => e.label).join(" · ") || "Model reply") +
+          "</div>",
+      )
+      .join("") || "Submit a request to see activity.";
+  $("metrics").innerHTML = runs
+    .map(
+      (r) =>
+        "<div>" +
+        esc(
+          [
+            r.id,
+            r.model || r.mode,
+            ...r.events.map((e) => e.name),
+            r.ms != null ? r.ms + " ms" : null,
+            r.usage ? r.usage.input + " in / " + r.usage.output + " out" : null,
+            storage,
+          ]
+            .filter(Boolean)
+            .join(" · "),
+        ) +
+        "</div>",
+    )
+    .join("");
   $("thread").innerHTML =
     `<div class="line"><b>Astrid</b><p>I can qualify meal suppliers, check our CRM and draft a proposal for Feito Pra Semana. I can’t send messages.</p></div>` +
     s.thread
@@ -156,6 +195,12 @@ function render(s) {
       ? results(s)
       : brief(s);
   $("message").value = s.suggestion;
+  if (s.enabled && s.view === "draft")
+    $("message").value = "Please prepare that proposal again.";
+  if (s.enabled && s.view === "lead" && s.leads[s.selected].interest)
+    $("message").value =
+      "Prepare a proposal for this company using the current offer.";
+  $("thread").scrollTop = $("thread").scrollHeight;
   $("label").textContent =
     s.view === "draft"
       ? "Verify draft recovery"
@@ -174,6 +219,9 @@ async function run(action) {
   if (busy || !state) return;
   const text = $("message").value;
   busy = true;
+  $("submit").disabled = true;
+  $("mode").textContent = "Working…";
+  $("status").textContent = "Working on your request…";
   error("");
   try {
     const s = await transaction(state.version, action);
@@ -194,9 +242,12 @@ async function run(action) {
       render(await transaction());
       $("message").value = text;
     }
+    $("mode").textContent = state.enabled ? "OpenAI ready" : "Guided demo";
+    if (e.message.includes("guided mode")) $("fallback").hidden = false;
     error(e.message);
   } finally {
     busy = false;
+    $("submit").disabled = false;
   }
 }
 $("ask").onsubmit = (e) => {
@@ -238,8 +289,14 @@ $("reset").insertAdjacentHTML("afterbegin", icon("rotate-ccw"));
 $("help").insertAdjacentHTML("afterbegin", icon("circle-help"));
 transaction()
   .then(render)
-  .catch(() =>
-    error("Storage unavailable. Enable site data and reload to continue."),
-  );
+  .catch((e) => error(e.message));
 
+$("fallback").onclick = () => {
+  useGuided();
+  state.enabled = false;
+  $("mode").textContent = "Guided demo";
+  $("fallback").hidden = true;
+  error("");
+  $("message").focus();
+};
 $("message").oninput = () => error("");

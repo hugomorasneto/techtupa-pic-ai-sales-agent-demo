@@ -1,4 +1,4 @@
-import { interpret } from "../../../src/provider.js";
+import { interpret } from "../_shared/provider.js";
 export async function handler(req) {
   if (req.method !== "POST") return new Response(null, { status: 405 });
   try {
@@ -22,3 +22,4 @@ export async function handler(req) {
   }
 }
 if (import.meta.main) Deno.serve(handler);
+

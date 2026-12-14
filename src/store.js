@@ -1,11 +1,15 @@
 import { initial, handle } from "./domain.js";
-const db = new Promise((resolve, reject) => {
-  const req = indexedDB.open("pic-proof-v1", 1);
-  req.onupgradeneeded = () => req.result.createObjectStore("workspace");
-  req.onsuccess = () => resolve(req.result);
-  req.onerror = () => reject(req.error);
-});
+import { integrated, remote } from "./connection.js";
+const db =
+  !integrated &&
+  new Promise((resolve, reject) => {
+    const req = indexedDB.open("pic-proof-v2", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("workspace");
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
 export async function transaction(version, action) {
+  if (integrated) return remote(version, action);
   const conn = await db;
   return new Promise((resolve, reject) => {
     const tx = conn.transaction("workspace", action ? "readwrite" : "readonly");
@@ -21,6 +25,15 @@ export async function transaction(version, action) {
               "Another tab changed this workspace. Review the latest record and try again.",
             );
           result = handle(result, action);
+          result.activity = [
+            ...(result.activity ?? []),
+            {
+              mode: "GUIDED_DEMO",
+              events: [
+                { label: result.thread.at(-1)?.text ?? "Workspace updated" },
+              ],
+            },
+          ];
           table.put(result, "active");
         }
       } catch (e) {

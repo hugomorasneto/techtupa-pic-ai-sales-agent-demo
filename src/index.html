@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="dark" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'"
+      content="default-src 'self'; connect-src 'self' http://127.0.0.1:4191; form-action 'none'; object-src 'none'; base-uri 'none'"
     />
     <title>AI Sales Agent · Tech Tupã PIC</title>
     <link rel="icon" href="./mark.svg" />
@@ -31,7 +31,9 @@
           <div class="eyebrow">Commercial Intelligence Platform</div>
           <h1>AI Sales Agent</h1>
         </div>
-        <span class="flag">Interactive Demo · Synthetic Data</span>
+        <span class="flag"
+          >Synthetic business data · Human review required</span
+        >
       </div>
       <div class="layout">
         <section id="chat" aria-label="Conversation with Astrid">
@@ -41,7 +43,7 @@
               <h2>Astrid</h2>
               <span>Sales agent · Meal delivery</span>
             </div>
-            <small>Simulated AI</small>
+            <small id="mode">Guided demo</small>
           </div>
           <div
             id="thread"
@@ -49,6 +51,14 @@
             tabindex="0"
             aria-label="Conversation history"
           ></div>
+          <details id="activity">
+            <summary>Agent Activity <span id="recent"></span></summary>
+            <div id="events"></div>
+            <details>
+              <summary>Technical details</summary>
+              <div id="metrics"></div>
+            </details>
+          </details>
           <form id="ask">
             <label for="message" id="label">Ask Astrid</label>
             <div class="entry">
@@ -76,27 +86,23 @@
       <footer>
         <span
           >Tech Tupã PIC &nbsp; / &nbsp; Product lead · Hugo Moraes Neto</span
-        ><span>Saved in this browser · No external messages</span>
+        ><span id="persistence">Drafts only · No external messages</span>
       </footer>
+      <button id="fallback" hidden>Continue in guided mode</button>
       <div id="error" role="alert" hidden></div>
       <div id="status" class="sr" role="status"></div>
     </main>
     <dialog id="info" aria-labelledby="why">
       <h2 id="why">How this demo works</h2>
       <p>
-        Astrid uses a local English parser that simulates the AI provider. Try
-        one to five meal delivery businesses in Canoas or Gravataí. Change the
-        city before you run the sample.
+        Use fictional input only. The guided demo uses a local parser. In the
+        supervised AI edition, your request and short context go to OpenAI. A
+        Live AI label appears after a model response.
       </p>
       <p>
-        Check the scope and choose the saved sample. Qualification rules, CRM
-        updates and draft recovery run here. The company listings, contacts,
-        buyer responses and prices are fictional.
-      </p>
-      <p>
-        No model, live search, messaging service or remote database is
-        connected. The separate Supabase tests run locally. The original PIC
-        uses its own CRM and requires human authorization for outreach.
+        Try “Why did Green Table Kitchen qualify?” or “Show me its commercial
+        history.” Check the sample, simulate interest and ask for a draft. No
+        messages can be sent.
       </p>
       <p>
         This profile shares its history across tabs. Reset before handing over a

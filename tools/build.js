@@ -2,6 +2,7 @@ import { mkdirSync, copyFileSync, readFileSync, writeFileSync } from "node:fs";
 mkdirSync("dist", { recursive: true });
 for (const f of [
   "app.js",
+  "connection.js",
   "domain.js",
   "index.html",
   "mark.svg",
@@ -10,7 +11,12 @@ for (const f of [
   "store.js",
   "style.css",
 ])
-  copyFileSync("src/" + f, "dist/" + f);
+  copyFileSync(
+    (["domain.js", "sample.js", "provider.js"].includes(f)
+      ? "supabase/functions/_shared/"
+      : "src/") + f,
+    "dist/" + f,
+  );
 const icons = {};
 for (const key of "orbit rotate-ccw circle-help map-pin arrow-up arrow-right building-2 check circle-check file-text users arrow-left history clipboard-list mail shield-check search messages-square list-filter x triangle-alert database pencil-line corner-down-left link-2".split(
   " ",
